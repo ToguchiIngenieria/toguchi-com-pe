@@ -1,0 +1,190 @@
+---
+/**
+ * /terminos-y-condiciones — BORRADOR redactado por Code el 2026-11-22.
+ * Katsumi aprueba el texto antes de la fusion a `main`; si hay presupuesto, lo
+ * revisa un abogado. Lo marcado con <mark> esta pendiente.
+ *
+ * Estructura: una parte general y un anexo por seccion de venta, cada uno con
+ * su ancla, para que cada seccion enlace al suyo (#servicios, #planes, #tienda).
+ *
+ * Fuentes: lo ya publicado en el sitio (FAQ: garantia de 30 dias sobre la mano
+ * de obra, factura o boleta electronica, visita tecnica; Contact: zonas de
+ * atencion; Asistente: el sitio no compromete precios ni plazos) y el encargo
+ * (IGV incluido). `06_CRM\POLITICA_COMERCIAL.md` era fuente permitida y su
+ * lectura quedo denegada por la configuracion de permisos: todo lo que tenia
+ * que salir de ahi va marcado [COMPLETAR] o [VERIFICAR].
+ *
+ * Los anexos salen del registro de secciones. El de planes no tiene seccion
+ * propia en el registro (el encargo fija dos entradas) y se publica con la de
+ * servicios de ingenieria: decision de Katsumi del 2026-11-22, porque los planes
+ * recurrentes tambien son de servicios y no solo de la tienda. El de la tienda
+ * queda escrito detras de `seccionActiva("tienda")`, hoy false.
+ */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { PROVEEDOR, RUTAS_LEGALES, SECCIONES, seccionActiva } from "@toguchi/shared";
+
+const ACTUALIZADOS = "22 de noviembre de 2026";
+const BORRADOR = true;
+const servicios = seccionActiva("servicios");
+const tienda = seccionActiva("tienda");
+const listaServicios = SECCIONES.find((s) => s.id === "servicios")?.bienes ?? [];
+---
+
+<BaseLayout
+	title="Términos y condiciones | TOGUCHI Ingeniería & Servicios"
+	description="Términos y condiciones de uso del sitio y de contratación de TOGUCHI INGENIERÍA Y SERVICIOS S.A.C."
+	ruta={RUTAS_LEGALES.terminos}
+>
+	<article class="legal mx-auto max-w-3xl px-4 pt-28 pb-20 sm:px-6">
+		<p class="text-sm font-semibold uppercase tracking-[0.2em] text-primary">Documentos legales</p>
+		<h1 class="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">Términos y condiciones</h1>
+		<p>Última actualización: {ACTUALIZADOS}.</p>
+		{BORRADOR && (
+			<p><mark>BORRADOR pendiente de aprobación de Katsumi. No se publica con marcas sin resolver.</mark></p>
+		)}
+
+		<h2 id="general">Parte general</h2>
+
+		<h3 id="titular">1. Titular del sitio</h3>
+		<p>
+			Este sitio, toguchi.com.pe, es de <strong>{PROVEEDOR.razonSocial}</strong> (en adelante, TOGUCHI), con RUC {PROVEEDOR.ruc} y
+			domicilio en {PROVEEDOR.domicilio}. Correo: <a href={`mailto:${PROVEEDOR.correo}`}>{PROVEEDOR.correo}</a>.
+		</p>
+
+		<h3 id="uso">2. Uso del sitio</h3>
+		<p>
+			El sitio informa sobre los servicios de TOGUCHI y te permite contactarnos. Puedes usarlo para fines personales o los de tu
+			empresa. No está permitido usarlo con fines ilícitos, intentar vulnerar su seguridad ni enviar información falsa o
+			automatizada a través de sus formularios.
+		</p>
+
+		<h3 id="contenido">3. Propiedad del contenido</h3>
+		<p>
+			Los textos, las fotografías del portafolio, el logotipo y la marca TOGUCHI son de TOGUCHI o de sus respectivos titulares.
+			No pueden reproducirse sin autorización.
+		</p>
+
+		<h3 id="enlaces">4. Enlaces externos</h3>
+		<p>
+			El sitio enlaza a servicios de terceros, como WhatsApp. TOGUCHI no controla esos servicios ni responde por su contenido o
+			por sus condiciones.
+		</p>
+
+		<h3 id="informacion">5. La información del sitio no es una oferta</h3>
+		<p>
+			La información del sitio es referencial. Ningún precio, plazo ni compromiso se da por la web ni por su asistente: los fija
+			la cotización escrita de cada trabajo.
+		</p>
+
+		<h3 id="comprobante">6. Comprobante de pago</h3>
+		<p>Emitimos factura o boleta electrónica, según lo que necesites.</p>
+
+		<h3 id="reclamos">7. Reclamos y quejas</h3>
+		<p>
+			Puedes registrar un reclamo o una queja en nuestro <a href={RUTAS_LEGALES.libro}>Libro de Reclamaciones</a>. Respondemos en
+			un plazo no mayor a quince (15) días hábiles, improrrogable. Presentar un reclamo no te impide acudir a otras vías de
+			solución de controversias ni es requisito previo para presentar una denuncia ante el INDECOPI.
+		</p>
+
+		<h3 id="datos">8. Datos personales</h3>
+		<p>Cómo tratamos tus datos está en nuestra <a href={RUTAS_LEGALES.privacidad}>Política de privacidad</a>.</p>
+
+		<h3 id="ley">9. Ley aplicable</h3>
+		<p>
+			Estos términos se rigen por las leyes de la República del Perú, en particular por el Código de Protección y Defensa del
+			Consumidor. <mark>[COMPLETAR jurisdicción, VERIFICAR con un abogado]</mark>
+		</p>
+
+		<h3 id="anexos">10. Anexos por tipo de contratación</h3>
+		<p>Las condiciones propias de cada tipo de contratación están en su anexo:</p>
+		<ul>
+			{servicios && <li><a href="#servicios">Anexo A — Servicios de ingeniería</a></li>}
+			{servicios && <li><a href="#planes">Anexo B — Planes recurrentes</a></li>}
+			{tienda && <li><a href="#tienda">Anexo C — Tienda en línea</a></li>}
+		</ul>
+
+		{servicios && (
+			<>
+				<h2 id="servicios">Anexo A — Servicios de ingeniería</h2>
+
+				<h3>A.1. Alcance</h3>
+				<p>Este anexo rige los servicios que ofrece el sitio:</p>
+				<ul>
+					{listaServicios.map((b) => <li>{b.nombre}</li>)}
+				</ul>
+
+				<h3>A.2. Cotización y aceptación</h3>
+				<p>
+					Cada trabajo se cotiza por escrito antes de ejecutarse. <mark>[COMPLETAR: cómo se acepta una cotización (firma, correo,
+					pago del adelanto)]</mark>
+				</p>
+
+				<h3>A.3. Validez de la oferta</h3>
+				<p><mark>[COMPLETAR: validez de la cotización, en días]</mark></p>
+
+				<h3>A.4. Visita técnica</h3>
+				<p>
+					Muchas evaluaciones se resuelven con fotos y una conversación. Si la visita técnica es necesaria, te lo indicamos antes de
+					coordinarla. <mark>[COMPLETAR: si la visita tiene costo y cuándo]</mark>
+				</p>
+
+				<h3>A.5. Precios</h3>
+				<p>
+					Los precios cotizados incluyen el IGV. <mark>[VERIFICAR contra POLITICA_COMERCIAL.md, que Code no pudo leer]</mark>
+				</p>
+
+				<h3>A.6. Adelanto y saldo</h3>
+				<p><mark>[COMPLETAR: porcentaje de adelanto, momento del saldo y medios de pago]</mark></p>
+
+				<h3>A.7. Garantía</h3>
+				<p>
+					Damos 30 días de garantía sobre nuestra mano de obra. Los materiales y los equipos mantienen la garantía de su fabricante.
+					<mark>[VERIFICAR contra POLITICA_COMERCIAL.md]</mark>
+				</p>
+
+				<h3>A.8. Comprobante</h3>
+				<p>Emitimos factura o boleta electrónica, según lo que necesites.</p>
+
+				<h3>A.9. Zona de atención</h3>
+				<p>Atendemos Lima Metropolitana y Callao. Si tu proyecto está fuera de esas zonas, lo evaluamos.</p>
+
+				<h2 id="planes">Anexo B — Planes recurrentes</h2>
+				<p>
+					Este anexo rige los planes de servicio con cobro periódico, como el plan del stand de reseñas.
+					<mark>[COMPLETAR todo el anexo contra POLITICA_COMERCIAL.md §18, que Code no pudo leer]</mark>
+				</p>
+				<h3>B.1. Cobro</h3>
+				<p><mark>[COMPLETAR — el encargo indica cobro por adelantado, si así consta]</mark></p>
+				<h3>B.2. Permanencia</h3>
+				<p><mark>[COMPLETAR — el encargo indica sin permanencia, si así consta]</mark></p>
+				<h3>B.3. Baja</h3>
+				<p><mark>[COMPLETAR — el encargo indica baja por escrito antes del siguiente cobro, si así consta]</mark></p>
+				<h3>B.4. Garantía</h3>
+				<p><mark>[COMPLETAR]</mark></p>
+			</>
+		)}
+
+		{tienda && (
+			<>
+				<h2 id="tienda">Anexo C — Tienda en línea</h2>
+				<h3>C.1. Precios</h3>
+				<p>Los precios incluyen el IGV. <mark>[COMPLETAR]</mark></p>
+				<h3>C.2. Medios de pago</h3>
+				<p><mark>[COMPLETAR]</mark></p>
+				<h3>C.3. Plazos y zonas de entrega</h3>
+				<p><mark>[COMPLETAR]</mark></p>
+				<h3>C.4. Cambios y devoluciones</h3>
+				<p><mark>[COMPLETAR]</mark></p>
+				<h3>C.5. Garantía legal</h3>
+				<p><mark>[COMPLETAR]</mark></p>
+				<h3>C.6. Comprobante electrónico</h3>
+				<p><mark>[COMPLETAR]</mark></p>
+				<h3>C.7. Atención de reclamos</h3>
+				<p>
+					Los reclamos y las quejas sobre compras en la tienda se registran en el mismo
+					<a href={RUTAS_LEGALES.libro}>Libro de Reclamaciones</a>. <mark>[COMPLETAR]</mark>
+				</p>
+			</>
+		)}
+	</article>
+</BaseLayout>
