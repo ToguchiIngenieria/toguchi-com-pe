@@ -1,0 +1,342 @@
+---
+/**
+ * /libro-de-reclamaciones — Hoja de Reclamacion Virtual. FASE 1.
+ *
+ * Los campos son los del formato oficial generado en Indecopi
+ * (`Hoja_Reclamacion_Virtual_TOGUCHI.pdf`, carpeta del encargo), en su orden y
+ * con sus nombres, y ninguno mas. Las notas al pie son textuales.
+ *
+ * FASE 1: valida en el navegador y en el servidor y NO GUARDA NADA (ver
+ * /api/libro). Por eso la pagina lleva un aviso de version de prueba y no se
+ * publica con el formulario activo hasta la Fase 2, que guarda la hoja en la D1
+ * del libro (D-154), asigna el N° en el servidor y da la constancia.
+ *
+ * Las opciones de «producto o servicio» salen del registro de secciones de
+ * @toguchi/shared, sin las secciones inactivas. Al navegador solo llegan los
+ * identificadores de las activas (data-bienes): nada de una seccion cerrada
+ * entra en el HTML ni en el JS publicados.
+ */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { PROVEEDOR, RUTAS_LEGALES, opcionesLibro } from "@toguchi/shared";
+import { LIMITES, VALOR_DECLARACION } from "../lib/libro.ts";
+
+const grupos = opcionesLibro();
+const idsValidos = grupos.flatMap((g) => g.bienes.map((b) => b.id));
+
+const etiqueta = "block text-xs font-semibold uppercase tracking-wider text-white";
+const control =
+	"mt-1.5 w-full rounded-md border border-white/15 bg-dark px-3 py-2 text-[15px] text-white placeholder:text-silver/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary aria-[invalid=true]:border-red-300";
+const error = "mt-1 text-sm text-red-300";
+const opcional = "font-normal normal-case tracking-normal text-silver/75";
+const bloque = "rounded-lg border border-white/10 bg-darker p-5 sm:p-6";
+/* Una <legend> con float deja de pintarse sobre el borde del fieldset y se
+   comporta como un bloque; lo que la sigue lleva `clear-left`. */
+const leyenda = "float-left mb-5 w-full border-b border-white/10 pb-3 text-sm font-semibold uppercase tracking-wide text-white";
+---
+
+<BaseLayout
+	title="Libro de Reclamaciones | TOGUCHI Ingeniería & Servicios"
+	description="Hoja de Reclamación Virtual de TOGUCHI INGENIERÍA Y SERVICIOS S.A.C. Registra un reclamo o una queja."
+	ruta={RUTAS_LEGALES.libro}
+>
+	<div class="mx-auto max-w-3xl px-4 pt-28 pb-20 sm:px-6">
+		<p class="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-primary">Libro de Reclamaciones</p>
+		<h1 class="text-3xl font-bold tracking-tight sm:text-4xl">Hoja de Reclamación Virtual</h1>
+
+		<div role="note" class="mt-6 rounded-md border border-input/40 bg-input/10 p-4 text-[15px] leading-relaxed text-white">
+			<strong>Versión de prueba.</strong> Este formulario todavía no registra hojas: revisa los datos, pero no los guarda ni les asigna número.
+			No lo uses para un reclamo real. Si necesitas presentar uno, escribe a
+			<a href={`mailto:${PROVEEDOR.correo}`} class="font-medium text-primary hover:underline">{PROVEEDOR.correo}</a>.
+		</div>
+
+		<form
+			id="libro"
+			method="post"
+			action="/api/libro"
+			data-bienes={JSON.stringify(idsValidos)}
+			class="mt-10 space-y-6"
+		>
+			<div class={bloque}>
+				<div class="flex flex-col gap-4 border-b border-white/10 pb-4 sm:flex-row sm:items-start sm:justify-between">
+					<div>
+						<p class="text-sm font-semibold uppercase tracking-wide text-white">Libro de Reclamaciones</p>
+						<p class="mt-2 text-sm text-silver">
+							Fecha: <span id="lr-fecha" class="font-mono text-white">se completa al abrir la página</span>
+						</p>
+					</div>
+					<div class="sm:text-right">
+						<p class="text-sm font-semibold uppercase tracking-wide text-white">Hoja de reclamación</p>
+						<p class="mt-2 text-sm text-silver">N° <span class="font-mono text-white">se asigna al registrar la hoja</span></p>
+					</div>
+				</div>
+				<dl class="mt-4 grid grid-cols-[auto_1fr] gap-x-4 gap-y-1 text-sm">
+					<dt class="font-semibold text-white">Proveedor:</dt>
+					<dd class="text-silver">{PROVEEDOR.razonSocial}</dd>
+					<dt class="font-semibold text-white">RUC:</dt>
+					<dd class="font-mono text-silver">{PROVEEDOR.ruc}</dd>
+					<dt class="font-semibold text-white">Domicilio:</dt>
+					<dd class="text-silver">{PROVEEDOR.domicilio}</dd>
+				</dl>
+			</div>
+
+			<fieldset class={bloque}>
+				<legend class={leyenda}>1. Identificación del consumidor reclamante</legend>
+				<div class="clear-left space-y-5">
+					<div>
+						<label for="lr-nombre" class={etiqueta}>Nombre</label>
+						<input id="lr-nombre" name="nombre" type="text" required maxlength={LIMITES.nombre} autocomplete="name" aria-describedby="err-nombre" class={control} />
+						<p id="err-nombre" data-error="nombre" class={error} hidden></p>
+					</div>
+
+					<div>
+						<span id="lr-doc-etiqueta" class={etiqueta}>DNI / CE</span>
+						<div class="mt-1.5 flex gap-2">
+							<select id="lr-tipo-doc" name="tipo_documento" required aria-labelledby="lr-doc-etiqueta" aria-describedby="err-tipo_documento" class={`${control} mt-0 w-28 shrink-0`}>
+								<option value="DNI">DNI</option>
+								<option value="CE">CE</option>
+							</select>
+							<input id="lr-num-doc" name="numero_documento" type="text" required maxlength={LIMITES.numero_documento} inputmode="text" autocomplete="off" aria-labelledby="lr-doc-etiqueta" aria-describedby="err-numero_documento err-tipo_documento" class={`${control} mt-0`} />
+						</div>
+						<p id="err-tipo_documento" data-error="tipo_documento" class={error} hidden></p>
+						<p id="err-numero_documento" data-error="numero_documento" class={error} hidden></p>
+					</div>
+
+					<div>
+						<label for="lr-domicilio" class={etiqueta}>Domicilio</label>
+						<input id="lr-domicilio" name="domicilio" type="text" required maxlength={LIMITES.domicilio} autocomplete="street-address" aria-describedby="err-domicilio" class={control} />
+						<p id="err-domicilio" data-error="domicilio" class={error} hidden></p>
+					</div>
+
+					<div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+						<div>
+							<label for="lr-telefono" class={etiqueta}>Teléfono <span class={opcional}>(opcional)</span></label>
+							<input id="lr-telefono" name="telefono" type="tel" maxlength={LIMITES.telefono} autocomplete="tel" aria-describedby="err-telefono" class={control} />
+							<p id="err-telefono" data-error="telefono" class={error} hidden></p>
+						</div>
+						<div>
+							<label for="lr-email" class={etiqueta}>E-mail <span class={opcional}>(opcional)</span></label>
+							<input id="lr-email" name="email" type="email" maxlength={LIMITES.email} autocomplete="email" aria-describedby="err-email" class={control} />
+							<p id="err-email" data-error="email" class={error} hidden></p>
+						</div>
+					</div>
+
+					<div>
+						<label for="lr-apoderado" class={etiqueta}>Si es menor de edad, nombre del padre, madre o apoderado</label>
+						<input id="lr-apoderado" name="apoderado" type="text" maxlength={LIMITES.apoderado} autocomplete="off" aria-describedby="err-apoderado" class={control} />
+						<p id="err-apoderado" data-error="apoderado" class={error} hidden></p>
+					</div>
+				</div>
+			</fieldset>
+
+			<fieldset class={bloque}>
+				<legend class={leyenda}>2. Identificación del bien contratado</legend>
+				<div class="clear-left space-y-5">
+					<div>
+						<label for="lr-bien" class={etiqueta}>Producto o servicio</label>
+						<select id="lr-bien" name="bien" required aria-describedby="err-bien" class={control}>
+							<option value="">Elige una opción</option>
+							{grupos.map((g) => (
+								<optgroup label={g.grupo}>
+									{g.bienes.map((b) => (
+										<option value={b.id}>{b.nombre}{g.grupo === "Otro" ? "" : b.tipo === "producto" ? " (producto)" : " (servicio)"}</option>
+									))}
+								</optgroup>
+							))}
+						</select>
+						<p id="err-bien" data-error="bien" class={error} hidden></p>
+					</div>
+
+					<div>
+						<label for="lr-monto" class={etiqueta}>Monto reclamado <span class={opcional}>(en soles, opcional)</span></label>
+						<input id="lr-monto" name="monto" type="text" inputmode="decimal" maxlength={LIMITES.monto} placeholder="S/ 0.00" autocomplete="off" aria-describedby="err-monto" class={control} />
+						<p id="err-monto" data-error="monto" class={error} hidden></p>
+					</div>
+
+					<div>
+						<label for="lr-descripcion" class={etiqueta}>Descripción <span class={opcional}>(opcional)</span></label>
+						<textarea id="lr-descripcion" name="descripcion" rows="2" maxlength={LIMITES.descripcion} aria-describedby="err-descripcion" class={control}></textarea>
+						<p id="err-descripcion" data-error="descripcion" class={error} hidden></p>
+					</div>
+				</div>
+			</fieldset>
+
+			<fieldset class={bloque}>
+				<legend class={leyenda}>3. Detalle de la reclamación y pedido del consumidor</legend>
+				<div class="clear-left space-y-5">
+					<div role="radiogroup" aria-labelledby="lr-tipo-etiqueta" aria-describedby="err-tipo">
+						<span id="lr-tipo-etiqueta" class={etiqueta}>Reclamo o queja</span>
+						<div class="mt-2 grid grid-cols-1 gap-3 sm:grid-cols-2">
+							<label class="flex cursor-pointer gap-3 rounded-md border border-white/15 p-3 has-[:checked]:border-primary">
+								<input type="radio" name="tipo" value="reclamo" required class="mt-1 accent-[#54D2E2]" />
+								<span class="text-sm">
+									<span class="font-semibold text-white">Reclamo<sup>1</sup></span>
+									<span class="mt-0.5 block text-silver">Disconformidad relacionada a los productos o servicios.</span>
+								</span>
+							</label>
+							<label class="flex cursor-pointer gap-3 rounded-md border border-white/15 p-3 has-[:checked]:border-primary">
+								<input type="radio" name="tipo" value="queja" class="mt-1 accent-[#54D2E2]" />
+								<span class="text-sm">
+									<span class="font-semibold text-white">Queja<sup>2</sup></span>
+									<span class="mt-0.5 block text-silver">Disconformidad no relacionada a los productos o servicios; o, malestar o descontento respecto a la atención al público.</span>
+								</span>
+							</label>
+						</div>
+						<p id="err-tipo" data-error="tipo" class={error} hidden></p>
+					</div>
+
+					<div>
+						<label for="lr-detalle" class={etiqueta}>Detalle</label>
+						<textarea id="lr-detalle" name="detalle" rows="6" required maxlength={LIMITES.detalle} aria-describedby="err-detalle" class={control}></textarea>
+						<p id="err-detalle" data-error="detalle" class={error} hidden></p>
+					</div>
+
+					<div>
+						<label for="lr-pedido" class={etiqueta}>Pedido</label>
+						<textarea id="lr-pedido" name="pedido" rows="4" required maxlength={LIMITES.pedido} aria-describedby="err-pedido" class={control}></textarea>
+						<p id="err-pedido" data-error="pedido" class={error} hidden></p>
+					</div>
+				</div>
+			</fieldset>
+
+			<fieldset class={bloque}>
+				<legend class={leyenda}>Firma del consumidor</legend>
+				<label class="clear-left flex cursor-pointer items-start gap-3 text-[15px] text-white">
+					<input type="checkbox" name="declaracion" value={VALOR_DECLARACION} required aria-describedby="err-declaracion" class="mt-1 h-4 w-4 accent-[#54D2E2]" />
+					<span>Declaro que la información es verídica.</span>
+				</label>
+				<p id="err-declaracion" data-error="declaracion" class={error} hidden></p>
+				<p class="mt-4 text-sm leading-relaxed text-silver">
+					Usamos tus datos solo para atender esta hoja y responderte, y los conservamos al menos dos años.
+					Detalle en la <a href={RUTAS_LEGALES.privacidad} class="font-medium text-primary hover:underline">Política de privacidad</a>.
+				</p>
+			</fieldset>
+
+			<div class={bloque}>
+				<p class="text-sm font-semibold uppercase tracking-wide text-white">4. Observaciones y acciones adoptadas por el proveedor</p>
+				<p class="mt-2 text-sm text-silver">La completa TOGUCHI al responder, con la fecha de comunicación de la respuesta.</p>
+			</div>
+
+			{/* Honeypot: el mismo nombre que en el formulario de leads. */}
+			<input type="text" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
+
+			<p id="err-formulario" data-error="formulario" class={error} hidden></p>
+
+			<div class="flex flex-col gap-4 sm:flex-row sm:items-center">
+				<button type="submit" class="rounded-md bg-primary px-6 py-3 text-base font-semibold text-darker transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-darker disabled:opacity-60">Enviar hoja</button>
+				<p id="lr-estado" role="status" aria-live="polite" class="text-[15px] text-silver"></p>
+			</div>
+
+			<noscript>
+				<p class="text-[15px] text-silver">
+					Sin JavaScript el formulario se envía igual, pero no verás el resultado en esta página. Si lo prefieres, escribe a
+					<a href={`mailto:${PROVEEDOR.correo}`} class="font-medium text-primary hover:underline">{PROVEEDOR.correo}</a>.
+				</p>
+			</noscript>
+		</form>
+
+		<div class="mt-10 space-y-2 border-t border-white/10 pt-6 text-sm leading-relaxed text-silver">
+			<p><sup>1</sup> <strong class="text-white">RECLAMO</strong>: Disconformidad relacionada a los productos o servicios.</p>
+			<p><sup>2</sup> <strong class="text-white">QUEJA</strong>: Disconformidad no relacionada a los productos o servicios; o, malestar o descontento respecto a la atención al público.</p>
+			<p>*La formulación del reclamo no impide acudir a otras vías de solución de controversias ni es requisito previo para interponer una denuncia ante el INDECOPI.</p>
+			<p>* El proveedor debe dar respuesta al reclamo o queja en un plazo no mayor a quince (15) días hábiles, el cual es improrrogable.</p>
+		</div>
+	</div>
+</BaseLayout>
+
+<script>
+	import { validarHoja, type Errores } from "../lib/libro.ts";
+	import { fechaLima, horaLima } from "../lib/plazo.ts";
+
+	const form = document.getElementById("libro") as HTMLFormElement | null;
+
+	function dmy(fecha: string): string {
+		const [a, m, d] = fecha.split("-");
+		return `${d}/${m}/${a}`;
+	}
+
+	if (form) {
+		// Con JS, los mensajes son los del modulo compartido; sin JS, queda la
+		// validacion nativa del navegador y la del servidor.
+		form.noValidate = true;
+
+		const bienes = new Set<string>(JSON.parse(form.dataset.bienes || "[]"));
+		const fechaEl = document.getElementById("lr-fecha");
+		const estado = document.getElementById("lr-estado");
+		const boton = form.querySelector<HTMLButtonElement>('button[type="submit"]');
+
+		const pintarFecha = () => {
+			if (!fechaEl) return;
+			const ahora = new Date();
+			fechaEl.textContent = `${dmy(fechaLima(ahora))} ${horaLima(ahora)} (hora de Lima)`;
+		};
+		pintarFecha();
+		setInterval(pintarFecha, 30_000);
+
+		const controlesDe = (campo: string): HTMLElement[] => {
+			const el = form.elements.namedItem(campo);
+			if (!el) return [];
+			if (el instanceof RadioNodeList) return Array.from(el) as HTMLElement[];
+			return [el as HTMLElement];
+		};
+
+		const limpiar = () => {
+			form.querySelectorAll<HTMLElement>("[data-error]").forEach((p) => {
+				p.textContent = "";
+				p.hidden = true;
+			});
+			form.querySelectorAll("[aria-invalid]").forEach((el) => el.removeAttribute("aria-invalid"));
+		};
+
+		const mostrar = (errores: Errores) => {
+			let primero: HTMLElement | null = null;
+			for (const [campo, mensaje] of Object.entries(errores)) {
+				const p = form.querySelector<HTMLElement>(`[data-error="${campo}"]`);
+				if (p) {
+					p.textContent = mensaje;
+					p.hidden = false;
+				}
+				for (const c of controlesDe(campo)) {
+					c.setAttribute("aria-invalid", "true");
+					if (!primero) primero = c;
+				}
+			}
+			(primero as HTMLElement | null)?.focus();
+		};
+
+		form.addEventListener("submit", async (ev) => {
+			ev.preventDefault();
+			limpiar();
+			const fd = new FormData(form);
+			const entrada: Record<string, string> = {};
+			for (const [k, v] of fd.entries()) if (typeof v === "string") entrada[k] = v;
+
+			const r = validarHoja(entrada, bienes);
+			if (!r.ok) {
+				mostrar(r.errores);
+				if (estado) estado.textContent = "Revisa los campos marcados.";
+				return;
+			}
+
+			if (boton) boton.disabled = true;
+			if (estado) estado.textContent = "Enviando…";
+			try {
+				const res = await fetch(form.action, { method: "POST", body: fd });
+				const cuerpo = await res.json().catch(() => ({}));
+				if (!res.ok || !cuerpo.ok) {
+					if (cuerpo.errores) mostrar(cuerpo.errores);
+					if (estado) estado.textContent = "El servidor no aceptó la hoja: revisa los campos marcados.";
+					return;
+				}
+				if (estado) {
+					estado.textContent = cuerpo.registrado
+						? "Hoja registrada."
+						: `Datos válidos. Versión de prueba: la hoja NO se registró.${cuerpo.fechaLimite ? ` La fecha límite de respuesta habría sido el ${dmy(cuerpo.fechaLimite)}.` : ""}`;
+				}
+			} catch {
+				if (estado) estado.textContent = "No se pudo enviar. Revisa tu conexión e inténtalo de nuevo.";
+			} finally {
+				if (boton) boton.disabled = false;
+			}
+		});
+	}
+</script>
