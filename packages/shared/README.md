@@ -65,3 +65,14 @@ Una app que consuma este paquete:
 
 Comprobación antes de abrirla: compilar con la sección en `false` y buscar en `apps/landing/dist/client`
 su anexo, su apartado y sus productos (cero); compilar con `true` y volver a buscar (presentes).
+
+## Vistas previas de ramas: nunca contra los datos de producción
+
+Hoy las builds de ramas de vista previa están **apagadas**: en Workers Builds, pestaña Builds →
+*Previews Base*, «Builds for Preview branches» está desactivado (captura de Katsumi del
+2026-11-22). Empujar una rama que no sea `main` no compila ni publica nada.
+
+**Condición, decidida por Katsumi el 2026-11-22:** si alguna vez se encienden, **antes** se
+configuran bindings de prueba para las vistas previas, con un KV y una D1 aparte. Sin eso, una
+vista previa del Libro de Reclamaciones o del formulario de contacto escribiría en el KV `LEADS` y
+en la D1 del libro de producción. La Fase 2 del libro no arranca sin tener esto resuelto.
