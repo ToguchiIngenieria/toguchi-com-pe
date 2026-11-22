@@ -6,6 +6,7 @@ import About from "../components/About.astro";
 import Portfolio from "../components/Portfolio.astro";
 import Faq from "../components/Faq.astro";
 import Contact from "../components/Contact.astro";
+import AvisoLibro from "@toguchi/shared/AvisoLibro.astro";
 ---
 
 <BaseLayout title="TOGUCHI Ingeniería & Servicios | Mecatrónica y automatización en Lima">
@@ -44,4 +45,10 @@ import Contact from "../components/Contact.astro";
 	<Portfolio />
 	<Faq />
 	<Contact />
+	{/* Aviso del Libro de Reclamaciones: Indecopi lo pide en la pagina de inicio. */}
+	<section aria-label="Libro de Reclamaciones" class="border-t border-white/10 bg-darker">
+		<div class="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+			<AvisoLibro />
+		</div>
+	</section>
 </BaseLayout>
