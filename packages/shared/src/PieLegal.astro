@@ -1,0 +1,37 @@
+---
+/**
+ * PieLegal — los tres enlaces legales, siempre juntos y en este orden.
+ *
+ * Va en el pie de TODAS las paginas de toda seccion de venta.
+ * - Dentro de toguchi.com.pe: <PieLegal /> (enlaces internos).
+ * - Desde otra app o subdominio: <PieLegal enlaces="absolutos" />.
+ *
+ * Las clases usan los colores del tema de apps/landing (`silver`, `primary`);
+ * una app nueva tiene que declararlos en su @theme y escanear este paquete con
+ * `@source` (ver el README del paquete).
+ */
+import { enlaceLegal, type ModoEnlaces } from "./urls.ts";
+
+interface Props {
+	enlaces?: ModoEnlaces;
+	class?: string;
+}
+
+const { enlaces = "internos", class: clase = "" } = Astro.props;
+
+const items = [
+	{ href: enlaceLegal("libro", enlaces), texto: "Libro de Reclamaciones" },
+	{ href: enlaceLegal("privacidad", enlaces), texto: "Política de privacidad" },
+	{ href: enlaceLegal("terminos", enlaces), texto: "Términos y condiciones" },
+];
+---
+
+<nav aria-label="Documentos legales" class={clase || undefined}>
+	<ul class="flex flex-wrap gap-x-6 gap-y-2 text-sm">
+		{items.map((i) => (
+			<li>
+				<a href={i.href} class="text-silver underline-offset-4 transition-colors hover:text-primary hover:underline">{i.texto}</a>
+			</li>
+		))}
+	</ul>
+</nav>

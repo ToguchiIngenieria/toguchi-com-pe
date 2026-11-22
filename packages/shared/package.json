@@ -1,0 +1,12 @@
+{
+  "name": "@toguchi/shared",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Fuente unica de los datos del proveedor, las direcciones de los documentos legales, el registro de secciones de venta y los componentes PieLegal y AvisoLibro.",
+  "exports": {
+    ".": "./src/index.ts",
+    "./PieLegal.astro": "./src/PieLegal.astro",
+    "./AvisoLibro.astro": "./src/AvisoLibro.astro"
+  }
+}

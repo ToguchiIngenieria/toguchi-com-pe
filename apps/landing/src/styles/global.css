@@ -1,5 +1,10 @@
 @import "tailwindcss";
 
+/* Los componentes de @toguchi/shared (PieLegal, AvisoLibro) viven fuera de esta
+   app. Tailwind solo escanea la app, y medido el 2026-11-22 sin esta linea la
+   clase `p-1`, que solo usa AvisoLibro, no llegaba al CSS. */
+@source "../../../../packages/shared/src";
+
 @theme {
   --color-primary: #54D2E2;
   --color-silver: #A0B2B6;
@@ -7,4 +12,21 @@
   --color-darker: #1A1A1A;
   --color-input: #FFF4CC;
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+}
+
+/* Documentos legales (/politica-de-privacidad, /terminos-y-condiciones y las
+   notas del libro): tipografia de lectura, en un solo sitio para las tres
+   paginas. `mark` señala lo pendiente ([COMPLETAR], [VERIFICAR]) mientras el
+   texto es borrador: se ve a proposito, para que nadie lo publique sin
+   resolverlo. */
+@layer components {
+  .legal { @apply text-[15px] leading-relaxed text-silver; }
+  .legal h2 { @apply mt-14 scroll-mt-28 text-2xl font-bold tracking-tight text-white; }
+  .legal h3 { @apply mt-8 scroll-mt-28 text-lg font-semibold text-white; }
+  .legal p { @apply mt-4; }
+  .legal ul { @apply mt-4 list-disc space-y-2 pl-6; }
+  .legal ol { @apply mt-4 list-decimal space-y-2 pl-6; }
+  .legal a { @apply font-medium text-primary underline-offset-4 hover:underline; }
+  .legal strong { @apply font-semibold text-white; }
+  .legal mark { @apply rounded bg-input px-1 text-darker; }
 }

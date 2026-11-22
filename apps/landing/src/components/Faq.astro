@@ -1,4 +1,5 @@
 ---
+import { PROVEEDOR } from "@toguchi/shared";
 const faqs = [
 	{
 		q: "¿Atienden hogares o solo empresas?",
@@ -30,7 +31,7 @@ const faqs = [
 	},
 	{
 		q: "¿Emiten factura?",
-		a: "Sí. Somos una empresa formalmente constituida (RUC 20616012798) y emitimos factura o boleta electrónica según lo que necesites.",
+		a: `Sí. Somos una empresa formalmente constituida (RUC ${PROVEEDOR.ruc}) y emitimos factura o boleta electrónica según lo que necesites.`,
 	},
 ];
 ---

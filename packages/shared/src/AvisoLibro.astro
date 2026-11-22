@@ -1,0 +1,35 @@
+---
+/**
+ * AvisoLibro — el aviso virtual oficial del Libro de Reclamaciones, enlazado al libro.
+ *
+ * Indecopi pide el aviso en la pagina de inicio de cada portal, legible y
+ * visible. La imagen es la oficial generada en su herramienta, recortada
+ * (carpeta del encargo, `aviso-libro-reclamaciones.webp`, 800x646): no se
+ * redibuja ni se cambia.
+ *
+ * - En la portada de toguchi.com.pe: <AvisoLibro />.
+ * - En la portada de una seccion en otro dominio: <AvisoLibro enlaces="absolutos" />,
+ *   que enlaza al libro unico alojado en toguchi.com.pe.
+ *   [VERIFICAR con Katsumi o un abogado: que un portal en otro dominio cumpla
+ *   enlazando al libro alojado en toguchi.com.pe]
+ */
+import aviso from "../assets/aviso-libro-reclamaciones.webp";
+import { enlaceLegal, type ModoEnlaces } from "./urls.ts";
+
+interface Props {
+	enlaces?: ModoEnlaces;
+	/** Ancho en px con el que se muestra. El alto sale de la proporcion de la imagen. */
+	ancho?: number;
+	class?: string;
+}
+
+const { enlaces = "internos", ancho = 180, class: clase = "" } = Astro.props;
+const alto = Math.round((ancho * aviso.height) / aviso.width);
+---
+
+<a
+	href={enlaceLegal("libro", enlaces)}
+	class={`inline-block rounded-md bg-white p-1 transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-darker ${clase}`}
+>
+	<img src={aviso.src} width={ancho} height={alto} alt="Libro de Reclamaciones" loading="lazy" decoding="async" class="block h-auto" />
+</a>
