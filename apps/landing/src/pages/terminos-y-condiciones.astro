@@ -7,12 +7,18 @@
  * Estructura: una parte general y un anexo por seccion de venta, cada uno con
  * su ancla, para que cada seccion enlace al suyo (#servicios, #planes, #tienda).
  *
- * Fuentes: lo ya publicado en el sitio (FAQ: garantia de 30 dias sobre la mano
- * de obra, factura o boleta electronica, visita tecnica; Contact: zonas de
- * atencion; Asistente: el sitio no compromete precios ni plazos) y el encargo
- * (IGV incluido). `06_CRM\POLITICA_COMERCIAL.md` era fuente permitida y su
- * lectura quedo denegada por la configuracion de permisos: todo lo que tenia
- * que salir de ahi va marcado [COMPLETAR] o [VERIFICAR].
+ * Fuentes:
+ * - Anexos A y B: `99_REPORTES\LIBRO_RECLAMACIONES_2026-11-22\
+ *   EXTRACTO_POLITICA_COMERCIAL_CLIENTES_2026-11-22.md` (sha256 078a90ed), que el
+ *   chat PANEL saco de `06_CRM\POLITICA_COMERCIAL.md` con solo lo de cara al
+ *   cliente, porque esta sesion no puede leer 06_CRM. Cada bloque cita su seccion
+ *   de origen, [§N], en un comentario: nunca en el texto publicado. Esa politica
+ *   esta «en revision/aprobacion»: estos anexos son borrador hasta que Katsumi
+ *   los apruebe.
+ * - Lo ya publicado en el sitio: FAQ (visita tecnica, garantia del fabricante),
+ *   Contact (zonas de atencion) y Asistente (el sitio no compromete precios ni
+ *   plazos).
+ * Lo que ninguna de las dos fuentes dice va marcado [COMPLETAR] o [VERIFICAR].
  *
  * Los anexos salen del registro de secciones. El de planes no tiene seccion
  * propia en el registro (el encargo fija dos entradas) y se publica con la de
@@ -107,60 +113,169 @@ const listaServicios = SECCIONES.find((s) => s.id === "servicios")?.bienes ?? []
 			<>
 				<h2 id="servicios">Anexo A — Servicios de ingeniería</h2>
 
+				{/* Fuente de los anexos A y B: EXTRACTO_POLITICA_COMERCIAL_CLIENTES_2026-11-22.md
+				    (sha256 078a90ed). Cada bloque cita su seccion de origen entre corchetes. */}
+
 				<h3>A.1. Alcance</h3>
-				<p>Este anexo rige los servicios que ofrece el sitio:</p>
+				<p>Este anexo rige los servicios de operación única que ofrece el sitio:</p>
 				<ul>
 					{listaServicios.map((b) => <li>{b.nombre}</li>)}
 				</ul>
 
-				<h3>A.2. Cotización y aceptación</h3>
+				{/* [§8] */}
+				<h3>A.2. Cotización y validez</h3>
 				<p>
-					Cada trabajo se cotiza por escrito antes de ejecutarse. <mark>[COMPLETAR: cómo se acepta una cotización (firma, correo,
-					pago del adelanto)]</mark>
+					Cada trabajo se cotiza por escrito antes de ejecutarse. La cotización vale quince (15) días calendario, salvo que indique una
+					validez menor, como puede ocurrir en servicios con materiales de precio variable o con proveedores externos. Una cotización
+					vencida no se reactiva sin revisar sus precios.
+				</p>
+				<p><mark>[COMPLETAR: cómo se acepta una cotización]</mark></p>
+
+				{/* [§11] */}
+				<h3>A.3. Cambios de alcance</h3>
+				<p>
+					Si cambian el precio, el plazo, la cantidad, el material, la condición de entrega o el alcance técnico, emitimos un ajuste
+					formal o una nueva cotización, que rige desde que la aceptas.
 				</p>
 
-				<h3>A.3. Validez de la oferta</h3>
-				<p><mark>[COMPLETAR: validez de la cotización, en días]</mark></p>
-
+				{/* Publicado en la FAQ del sitio; el extracto no trata la visita tecnica. */}
 				<h3>A.4. Visita técnica</h3>
 				<p>
 					Muchas evaluaciones se resuelven con fotos y una conversación. Si la visita técnica es necesaria, te lo indicamos antes de
 					coordinarla. <mark>[COMPLETAR: si la visita tiene costo y cuándo]</mark>
 				</p>
 
+				{/* [§6] */}
 				<h3>A.5. Precios</h3>
-				<p>
-					Los precios cotizados incluyen el IGV. <mark>[VERIFICAR contra POLITICA_COMERCIAL.md, que Code no pudo leer]</mark>
-				</p>
+				<p>Todos nuestros precios incluyen el IGV (18 %).</p>
 
+				{/* [§3, §4] */}
 				<h3>A.6. Adelanto y saldo</h3>
-				<p><mark>[COMPLETAR: porcentaje de adelanto, momento del saldo y medios de pago]</mark></p>
+				<ul>
+					<li>Servicios de hasta S/ 120: se paga el 100 % antes de iniciar.</li>
+					<li>Servicios de más de S/ 120: adelanto del 50 % del total, con un mínimo de S/ 60.</li>
+					<li>
+						El saldo se paga al terminar, antes de la entrega, del cierre o de la liberación del entregable final. Un producto físico
+						no se entrega sin el saldo pagado.
+					</li>
+					<li>No trabajamos a crédito ni con pago posterior, salvo que la cotización acuerde otra cosa por escrito.</li>
+				</ul>
 
-				<h3>A.7. Garantía</h3>
+				{/* [§5] */}
+				<h3>A.7. Formas de pago</h3>
+				<p>Yape, Plin, transferencia bancaria, depósito en cuenta y efectivo.</p>
+
+				{/* [§7] */}
+				<h3>A.8. Comprobante</h3>
 				<p>
-					Damos 30 días de garantía sobre nuestra mano de obra. Los materiales y los equipos mantienen la garantía de su fabricante.
-					<mark>[VERIFICAR contra POLITICA_COMERCIAL.md]</mark>
+					Emitimos factura o boleta electrónica, según corresponda, y confirmamos contigo el tipo antes de emitirla. Cuando corresponde,
+					emitimos también notas de crédito o de débito, y guía de remisión si trasladamos materiales.
 				</p>
 
-				<h3>A.8. Comprobante</h3>
-				<p>Emitimos factura o boleta electrónica, según lo que necesites.</p>
+				{/* [§9]. La garantia del fabricante de materiales y equipos sale de la FAQ publicada. */}
+				<h3>A.9. Garantía</h3>
+				<p>
+					Damos treinta (30) días de garantía, con un alcance que depende del tipo de trabajo. Los materiales y los equipos mantienen
+					además la garantía de su fabricante.
+				</p>
+				<ul>
+					<li>
+						<strong>Instalaciones eléctricas:</strong> cubre la mano de obra ejecutada por TOGUCHI. No cubre materiales proporcionados
+						por el cliente, sobrecargas, humedad, manipulación de terceros, uso indebido ni fallas ajenas al alcance contratado.
+					</li>
+					<li>
+						<strong>Obras civiles, acabados e infraestructura:</strong> cubre la ejecución del trabajo. No cubre humedad preexistente,
+						asentamientos, golpes, desgaste natural, intervención de terceros ni cambios fuera del alcance contratado.
+					</li>
+					<li>
+						<strong>Redes y telecomunicaciones:</strong> cubre la instalación y el cableado ejecutados por TOGUCHI. No cubre fallas del
+						proveedor de internet, equipos del cliente, cambios de configuración hechos por terceros ni daños externos.
+					</li>
+					<li>
+						<strong>Mecatrónica, fabricación digital e impresión 3D:</strong> cubre los defectos de fabricación, impresión o ensamblaje
+						atribuibles a TOGUCHI, y la conformidad con el archivo aprobado y los parámetros acordados (material, perfil, escala y
+						color). No cubre errores del diseño entregado por el cliente, mal uso, exposición a calor, humedad o químicos, esfuerzos no
+						especificados, golpes o caídas, ni modificaciones de terceros.
+					</li>
+					<li>
+						<strong>Consultoría y documentación técnica:</strong> cubre las correcciones documentales dentro del alcance contratado. No
+						garantiza la ejecución, la aprobación de terceros ni resultados comerciales, legales o administrativos externos.
+					</li>
+				</ul>
+				<p><mark>[COMPLETAR: alcance de la garantía en CCTV y seguridad electrónica, tableros y control industrial, y domótica, que la fuente no detalla]</mark></p>
 
-				<h3>A.9. Zona de atención</h3>
-				<p>Atendemos Lima Metropolitana y Callao. Si tu proyecto está fuera de esas zonas, lo evaluamos.</p>
+				{/* [§10] */}
+				<h3>A.10. Cancelaciones</h3>
+				<p>Si cancelas un trabajo, revisamos cada caso:</p>
+				<ul>
+					<li>Antes de comprar materiales o de iniciar el servicio: evaluamos la devolución del adelanto.</li>
+					<li>Después de comprar materiales: descontamos los materiales, los consumibles, la movilidad y los gastos que no se puedan recuperar.</li>
+					<li>Después de iniciar el servicio: cobramos el avance ejecutado, los materiales usados, la visita técnica y la movilidad.</li>
+					<li>En fabricación digital e impresión 3D, si la producción ya empezó, no hay reembolso, salvo una falla imputable a TOGUCHI.</li>
+				</ul>
+				<p><mark>[VERIFICAR con abogado: estas condiciones frente al Código de Protección y Defensa del Consumidor]</mark></p>
 
+				{/* [§12]; las zonas, de la seccion de contacto publicada (Contact.astro). */}
+				<h3>A.11. Entrega y zona de atención</h3>
+				<p>
+					La entrega o el recojo se coordinan, y el delivery tiene costo adicional cuando aplica. Operamos desde San Miguel, Lima, y
+					atendemos Lima Metropolitana y Callao; los servicios en sitio se coordinan según tu ubicación. Si tu proyecto está fuera de
+					esas zonas, lo evaluamos.
+				</p>
+
+				{/* Todo el Anexo B: [§18]. */}
 				<h2 id="planes">Anexo B — Planes recurrentes</h2>
 				<p>
-					Este anexo rige los planes de servicio con cobro periódico, como el plan del stand de reseñas.
-					<mark>[COMPLETAR todo el anexo contra POLITICA_COMERCIAL.md §18, que Code no pudo leer]</mark>
+					Este anexo rige los planes con cobro periódico —suscripciones, mantenimientos periódicos y soporte mensual—, como el plan del
+					stand de reseñas. Donde dice algo distinto del Anexo A, prevalece este anexo.
 				</p>
-				<h3>B.1. Cobro</h3>
-				<p><mark>[COMPLETAR — el encargo indica cobro por adelantado, si así consta]</mark></p>
-				<h3>B.2. Permanencia</h3>
-				<p><mark>[COMPLETAR — el encargo indica sin permanencia, si así consta]</mark></p>
-				<h3>B.3. Baja</h3>
-				<p><mark>[COMPLETAR — el encargo indica baja por escrito antes del siguiente cobro, si así consta]</mark></p>
-				<h3>B.4. Garantía</h3>
-				<p><mark>[COMPLETAR]</mark></p>
+
+				<h3>B.1. Pago inicial y cuota</h3>
+				<p>
+					Un plan tiene dos componentes: un pago inicial, por el objeto físico y la puesta en marcha, que sigue las reglas de adelanto y
+					saldo del Anexo A, con el adelanto mínimo de S/ 60; y una cuota recurrente, por el servicio continuo. La cuota se cobra por
+					adelantado, al inicio de cada periodo, y el servicio recurrente no empieza sin el pago inicial recibido.
+				</p>
+
+				<h3>B.2. Validez de la oferta</h3>
+				<p>Quince (15) días calendario.</p>
+
+				<h3>B.3. Permanencia</h3>
+				<p>La cotización declara siempre si hay permanencia, también cuando no la hay.</p>
+
+				<h3>B.4. Precio de la cuota</h3>
+				<p>
+					El precio de la cuota se mantiene durante los seis (6) meses siguientes al alta. Cualquier cambio posterior te lo avisamos por
+					escrito con treinta (30) días de anticipación; sin ese aviso, no es exigible. Si te diste de alta antes de una subida,
+					conservas tu precio mientras el plan siga activo y sin interrupción.
+				</p>
+
+				<h3>B.5. Garantía</h3>
+				<p>
+					Garantizamos la disponibilidad del componente que se presta de forma continua y la ejecución, dentro del plazo que declara el
+					plan, de las solicitudes que el plan incluye. No garantizamos resultados comerciales: en los planes de reseñas no prometemos
+					una cantidad de reseñas, una mejora de la calificación ni un posicionamiento. El objeto físico conserva su propia garantía de
+					treinta (30) días.
+				</p>
+
+				<h3>B.6. Falta de pago</h3>
+				<p>
+					Si una cuota no se paga, el servicio no se corta de golpe: te avisamos por escrito antes, y el objeto físico sigue funcionando
+					hacia su destino, sin analítica, sin reportes y sin derecho a cambios. Para reactivarlo basta ponerse al día, sin recargo.
+				</p>
+
+				<h3>B.7. Baja</h3>
+				<p>
+					Puedes darte de baja en cualquier momento, avisándonos por escrito antes del inicio del siguiente periodo, sin penalidad,
+					salvo una permanencia pactada por escrito. No se devuelve el periodo en curso ya cobrado ni el pago inicial.
+				</p>
+				<p><mark>[VERIFICAR con abogado: la no devolución frente al Código de Protección y Defensa del Consumidor]</mark></p>
+
+				<h3>B.8. Si dejamos de prestar el servicio</h3>
+				<p>Te avisamos con sesenta (60) días de anticipación y dejamos tu objeto apuntando al destino que nos indiques.</p>
+
+				<h3>B.9. Comprobantes y precios</h3>
+				<p>Cada cobro recurrente tiene su comprobante electrónico, y los precios incluyen el IGV.</p>
 			</>
 		)}
 
