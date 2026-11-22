@@ -1,0 +1,191 @@
+---
+/**
+ * /politica-de-privacidad — BORRADOR redactado por Code el 2026-11-22.
+ * Katsumi aprueba el texto antes de la fusion a `main`; si hay presupuesto, lo
+ * revisa un abogado. Lo marcado con <mark> esta pendiente y no se publica sin
+ * resolverse.
+ *
+ * Cada tratamiento describe lo MEDIDO en disco ese dia, no lo supuesto:
+ * - contacto/asistente: apps/landing/src/pages/api/contacto.ts (campos que se
+ *   guardan en KV `LEADS`), Asistente.astro (lo que pregunta) y
+ *   C:\IA_TOGUCHI\sync-leads.ps1 (copia a la PC; a Telegram solo sale el sufijo
+ *   del identificador y el contador, ningun dato del cliente);
+ * - libro: el formato oficial y D-154 (D1 propia, minimo dos años, IP por
+ *   decision de Katsumi del 2026-11-22);
+ * - prospeccion: toguchi-gestion/src/prospectos.js (columnas y supresion) y
+ *   99_REPORTES\TAREA_LEADS_TEXTO_2026-11-05.md (fuentes, herramientas, cuentas).
+ *   Anthropic se nombra como encargado, con transferencia internacional, por
+ *   decision de Katsumi del 2026-11-22.
+ *
+ * Un apartado por tratamiento. El de la tienda queda escrito detras de
+ * `seccionActiva("tienda")`, que hoy es false: la politica describe lo que se
+ * hace de verdad, y la tienda todavia no recoge datos.
+ */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { PROVEEDOR, RUTAS_LEGALES, seccionActiva } from "@toguchi/shared";
+
+const ACTUALIZADA = "22 de noviembre de 2026";
+const BORRADOR = true;
+const tienda = seccionActiva("tienda");
+---
+
+<BaseLayout
+	title="Política de privacidad | TOGUCHI Ingeniería & Servicios"
+	description="Cómo trata TOGUCHI INGENIERÍA Y SERVICIOS S.A.C. los datos personales que recoge en su sitio y en su actividad."
+	ruta={RUTAS_LEGALES.privacidad}
+>
+	<article class="legal mx-auto max-w-3xl px-4 pt-28 pb-20 sm:px-6">
+		<p class="text-sm font-semibold uppercase tracking-[0.2em] text-primary">Documentos legales</p>
+		<h1 class="mt-3 text-3xl font-bold tracking-tight text-white sm:text-4xl">Política de privacidad</h1>
+		<p>Última actualización: {ACTUALIZADA}.</p>
+		{BORRADOR && (
+			<p><mark>BORRADOR pendiente de aprobación de Katsumi. No se publica con marcas sin resolver.</mark></p>
+		)}
+
+		<h2 id="responsable">1. Quién es el responsable</h2>
+		<p>
+			<strong>{PROVEEDOR.razonSocial}</strong> (en adelante, TOGUCHI), con RUC {PROVEEDOR.ruc} y domicilio en {PROVEEDOR.domicilio},
+			es la responsable del tratamiento de los datos personales que se describen en esta política.
+		</p>
+		<p>
+			Para cualquier consulta sobre tus datos, o para ejercer tus derechos, escríbenos a
+			<a href={`mailto:${PROVEEDOR.correo}`}>{PROVEEDOR.correo}</a>.
+		</p>
+		<p>
+			Inscripción de los bancos de datos personales en el Registro Nacional de Protección de Datos Personales:
+			<mark>[COMPLETAR]</mark>.
+		</p>
+
+		<h2 id="tratamientos">2. Qué datos tratamos y para qué</h2>
+		<p>Tratamos datos personales en {tienda ? "cuatro" : "tres"} actividades. Cada una tiene su apartado.</p>
+
+		<h3 id="contacto">2.1. Formulario de contacto y asistente de la web</h3>
+		<ul>
+			<li>
+				<strong>Qué datos.</strong> Los que nos das en el asistente de la web: tu nombre, tu número de WhatsApp, tu distrito,
+				el servicio que te interesa, la urgencia y el resumen de tu consulta. Guardamos también la fecha y hora del envío.
+			</li>
+			<li><strong>Para qué.</strong> Para responderte, evaluar tu proyecto y prepararte una cotización.</li>
+			<li>
+				<strong>Base legal.</strong>
+				<mark>[VERIFICAR con un abogado: consentimiento al enviar, o medidas precontractuales a solicitud del titular (Ley 29733, art. 14)]</mark>.
+			</li>
+			<li>
+				<strong>Dónde se guardan y quién los trata por encargo nuestro.</strong> En Cloudflare Workers KV, un servicio de
+				Cloudflare, Inc., lo que supone una transferencia internacional de datos. Una copia se descarga a los equipos de
+				TOGUCHI en Lima para atender tu consulta.
+			</li>
+			<li>
+				<strong>WhatsApp.</strong> Si decides escribirnos por WhatsApp, desde el asistente o desde cualquier botón del sitio, el
+				mensaje lo envías tú por ese servicio, de WhatsApp LLC, sujeto a sus propias condiciones.
+			</li>
+			<li>
+				<strong>Cuánto tiempo.</strong>
+				<mark>[COMPLETAR plazo de conservación. Medido el 2026-11-22: hoy no hay ningún borrado automático, ni en Cloudflare ni en la copia local]</mark>.
+			</li>
+		</ul>
+
+		<h3 id="libro">2.2. Libro de Reclamaciones</h3>
+		<ul>
+			<li>
+				<strong>Qué datos.</strong> Los de la Hoja de Reclamación: tu nombre, tu DNI o carné de extranjería, tu domicilio, tu
+				teléfono y tu e-mail si los das, el nombre de tu padre, madre o apoderado si eres menor de edad, el producto o servicio,
+				el monto reclamado, la descripción, el detalle y tu pedido. Guardamos también la fecha, la hora y la dirección IP desde la
+				que envías la hoja.
+			</li>
+			<li>
+				<strong>Para qué.</strong> Para registrar tu reclamo o queja, responderte dentro del plazo legal y conservar la constancia
+				que exige la normativa de protección al consumidor; y, si el INDECOPI lo solicita, remitírsela.
+			</li>
+			<li>
+				<strong>Base legal.</strong> El cumplimiento de una obligación legal: el Código de Protección y Defensa del Consumidor y
+				el reglamento del Libro de Reclamaciones <mark>[VERIFICAR norma y artículos]</mark>.
+			</li>
+			<li>
+				<strong>Dónde se guardan y quién los trata por encargo nuestro.</strong> En una base de datos de Cloudflare, Inc. usada
+				solo para el Libro de Reclamaciones, lo que supone una transferencia internacional de datos. Te respondemos por correo
+				desde <a href={`mailto:${PROVEEDOR.correo}`}>{PROVEEDOR.correo}</a>
+				<mark>[VERIFICAR: proveedor del correo de la empresa]</mark>, o por carta a tu domicilio.
+			</li>
+			<li>
+				<strong>Avisos internos.</strong> Cuando llega una hoja, TOGUCHI recibe un aviso con su número, si es reclamo o queja,
+				la fecha de registro y la fecha límite. Ese aviso no lleva ningún dato tuyo.
+			</li>
+			<li>
+				<strong>Cuánto tiempo.</strong> Como mínimo dos (2) años desde el registro de la hoja
+				<mark>[VERIFICAR plazo legal]</mark>. <mark>[COMPLETAR: qué se hace con la hoja pasado ese plazo]</mark>.
+			</li>
+		</ul>
+
+		<h3 id="prospeccion">2.3. Prospección de clientes empresariales</h3>
+		<ul>
+			<li>
+				<strong>Qué datos.</strong> Datos de empresas que ellas mismas publican en fuentes accesibles al público, como su sitio
+				web oficial, sus perfiles oficiales en redes sociales, convocatorias o registros de proveedores: el nombre de la empresa,
+				su sector, su correo y su teléfono corporativos, el WhatsApp de la empresa, su sitio web, su perfil de LinkedIn, su RUC y
+				nuestras notas sobre el contacto. Buscamos solo datos de empresas, pero la base puede contener correos nominales de
+				personas de contacto que la empresa publica, y el RUC de personas naturales con negocio, que son datos personales.
+			</li>
+			<li><strong>Para qué.</strong> Para ofrecer nuestros servicios a empresas.</li>
+			<li>
+				<strong>Base legal.</strong>
+				<mark>[VERIFICAR con un abogado: datos que constan en fuentes accesibles al público (Ley 29733, art. 14)]</mark>.
+			</li>
+			<li>
+				<strong>Quién los trata por encargo nuestro.</strong> La búsqueda en fuentes públicas la hace un asistente automatizado
+				de Anthropic, PBC; los resultados se guardan en Google Drive, de Google LLC, en la cuenta de la empresa, y en el sistema
+				interno de gestión de TOGUCHI, alojado en Cloudflare, Inc. Supone una transferencia internacional de datos.
+			</li>
+			<li>
+				<strong>Si no quieres que te contactemos.</strong> Escríbenos a <a href={`mailto:${PROVEEDOR.correo}`}>{PROVEEDOR.correo}</a>.
+				Suprimimos tus datos de contacto —correo, teléfono, WhatsApp y notas y, si eres persona natural, tu RUC— y conservamos
+				solo un registro mínimo para no volver a incorporarte.
+				<mark>[VERIFICAR: la supresión del sistema interno no alcanza la copia en Google Drive, que hoy se borra a mano]</mark>
+			</li>
+			<li><strong>Cuánto tiempo.</strong> <mark>[COMPLETAR plazo de conservación]</mark>.</li>
+		</ul>
+
+		{tienda && (
+			<>
+				<h3 id="tienda">2.4. Compras en la tienda</h3>
+				<ul>
+					<li><strong>Qué datos.</strong> <mark>[COMPLETAR datos de compra y de entrega]</mark>.</li>
+					<li><strong>Para qué.</strong> <mark>[COMPLETAR]</mark>.</li>
+					<li><strong>Base legal.</strong> <mark>[COMPLETAR]</mark>.</li>
+					<li><strong>Medios de pago y quién los trata por encargo nuestro.</strong> <mark>[COMPLETAR medios de pago y su encargado]</mark>.</li>
+					<li><strong>Cuánto tiempo.</strong> <mark>[COMPLETAR plazo de conservación por obligación tributaria]</mark>.</li>
+				</ul>
+			</>
+		)}
+
+		<h2 id="navegacion">3. Cuando navegas por el sitio</h2>
+		<p>
+			Este sitio no instala cookies propias ni herramientas de analítica o de publicidad en tu navegador
+			<mark>[VERIFICAR en el panel de Cloudflare: que no esté activa la analítica en la zona, y si Cloudflare fija cookies de seguridad propias, como __cf_bm]</mark>. Cloudflare, Inc., que aloja el sitio,
+			procesa tu dirección IP y los datos técnicos de la conexión para entregarte las páginas y protegerlas de ataques.
+		</p>
+
+		<h2 id="transferencias">4. Transferencias internacionales</h2>
+		<p>
+			Los proveedores que tratan datos por encargo nuestro —Cloudflare, Inc., Google LLC y Anthropic, PBC— tienen sus servidores
+			fuera del Perú. <mark>[VERIFICAR con un abogado: países, garantías y comunicación a la Autoridad Nacional de Protección de Datos Personales]</mark>
+		</p>
+
+		<h2 id="derechos">5. Tus derechos</h2>
+		<p>
+			Puedes ejercer en cualquier momento tus derechos de acceso, rectificación, cancelación y oposición (derechos ARCO) sobre tus
+			datos. Escríbenos a <a href={`mailto:${PROVEEDOR.correo}`}>{PROVEEDOR.correo}</a> indicando tu nombre, tu documento de
+			identidad y el derecho que quieres ejercer.
+		</p>
+		<p>Plazos de respuesta: <mark>[COMPLETAR según el reglamento, D.S. 016-2024-JUS]</mark>.</p>
+		<p>
+			Si consideras que no atendimos tu solicitud, puedes reclamar ante la Autoridad Nacional de Protección de Datos Personales.
+		</p>
+
+		<h2 id="cambios">6. Cambios en esta política</h2>
+		<p>Si cambiamos esta política, publicaremos aquí la versión nueva con su fecha de actualización.</p>
+
+		<h2 id="normas">7. Normas aplicables</h2>
+		<p>Ley 29733, Ley de Protección de Datos Personales, y su reglamento, aprobado por el D.S. 016-2024-JUS.</p>
+	</article>
+</BaseLayout>
