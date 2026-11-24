@@ -24,8 +24,12 @@ const grupos = opcionesLibro();
 const idsValidos = grupos.flatMap((g) => g.bienes.map((b) => b.id));
 
 const etiqueta = "block text-xs font-semibold uppercase tracking-wider text-white";
-const control =
-	"mt-1.5 w-full rounded-md border border-white/15 bg-dark px-3 py-2 text-[15px] text-white placeholder:text-silver/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary aria-[invalid=true]:border-red-300";
+/* El aspecto de los campos, sin ancho ni margen. Van aparte porque dos clases
+   que fijan lo mismo no se resuelven por su orden en el atributo, sino por el de
+   la hoja de estilos: w-full le gana a w-28, y mt-1.5 a mt-0. */
+const controlBase =
+	"rounded-md border border-white/15 bg-dark px-3 py-2 text-[15px] text-white placeholder:text-silver/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary aria-[invalid=true]:border-red-300";
+const control = `mt-1.5 w-full ${controlBase}`;
 const error = "mt-1 text-sm text-red-300";
 const opcional = "font-normal normal-case tracking-normal text-silver/75";
 const bloque = "rounded-lg border border-white/10 bg-darker p-5 sm:p-6";
@@ -91,11 +95,11 @@ const leyenda = "float-left mb-5 w-full border-b border-white/10 pb-3 text-sm fo
 					<div>
 						<span id="lr-doc-etiqueta" class={etiqueta}>DNI / CE</span>
 						<div class="mt-1.5 flex gap-2">
-							<select id="lr-tipo-doc" name="tipo_documento" required aria-labelledby="lr-doc-etiqueta" aria-describedby="err-tipo_documento" class={`${control} mt-0 w-28 shrink-0`}>
+							<select id="lr-tipo-doc" name="tipo_documento" required aria-labelledby="lr-doc-etiqueta" aria-describedby="err-tipo_documento" class={`w-28 shrink-0 ${controlBase}`}>
 								<option value="DNI">DNI</option>
 								<option value="CE">CE</option>
 							</select>
-							<input id="lr-num-doc" name="numero_documento" type="text" required maxlength={LIMITES.numero_documento} inputmode="text" autocomplete="off" aria-labelledby="lr-doc-etiqueta" aria-describedby="err-numero_documento err-tipo_documento" class={`${control} mt-0`} />
+							<input id="lr-num-doc" name="numero_documento" type="text" required maxlength={LIMITES.numero_documento} inputmode="text" autocomplete="off" aria-labelledby="lr-doc-etiqueta" aria-describedby="err-numero_documento err-tipo_documento" class={`min-w-0 flex-1 ${controlBase}`} />
 						</div>
 						<p id="err-tipo_documento" data-error="tipo_documento" class={error} hidden></p>
 						<p id="err-numero_documento" data-error="numero_documento" class={error} hidden></p>

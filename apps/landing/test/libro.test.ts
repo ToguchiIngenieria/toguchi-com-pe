@@ -284,3 +284,65 @@ test("una tarjeta sin su marca, o con la marca repetida, detiene la compilación
 	assert.throws(() => ponerEnlace("<footer></footer>", "sin"), /aparece 0 veces/);
 	assert.throws(() => ponerEnlace(MARCA_PRIVACIDAD + MARCA_PRIVACIDAD, "doble"), /aparece 2 veces/);
 });
+
+// ---------------------------------------------------------------- clases del formulario
+
+/**
+ * Los campos de la hoja con sus clases ya resueltas: la de cada uno, con las
+ * constantes de la cabecera puestas. Si un campo no se puede leer, lanza: un
+ * campo sin clases no puede pasar por correcto.
+ */
+function clasesDeCampos(fuente: string): Map<string, string[]> {
+	const cabecera = /^---\n([\s\S]*?)\n---\n/.exec(fuente);
+	assert.ok(cabecera, "la página no tiene cabecera");
+	const constantes = new Map<string, string>();
+	for (const [, nombre, valor] of cabecera[1].matchAll(/^const (\w+) =\s*["`]([^"`]*)["`];$/gm)) constantes.set(nombre, valor);
+	const poner = (texto: string): string =>
+		texto.replace(/\$\{(\w+)\}/g, (_, nombre: string) => {
+			const valor = constantes.get(nombre);
+			assert.ok(valor !== undefined, `${nombre} no está en la cabecera`);
+			return poner(valor);
+		});
+	const campos = new Map<string, string[]>();
+	for (const [, id, resto] of fuente.slice(cabecera[0].length).matchAll(/<(?:input|select|textarea)\s+id="(lr-[\w-]+)"([^<]*)/g)) {
+		const clase = /\sclass=(?:"([^"]*)"|\{`([^`]*)`\}|\{(\w+)\})/.exec(resto);
+		assert.ok(clase, `${id}: no se pudo leer su clase`);
+		const texto = clase[1] ?? clase[2] ?? "${" + clase[3] + "}";
+		campos.set(id, poner(texto).split(/\s+/).filter(Boolean));
+	}
+	return campos;
+}
+
+const PAGINA_LIBRO = readFileSync(fileURLToPath(new URL("../src/pages/libro-de-reclamaciones.astro", import.meta.url)), "utf8").replaceAll("\r\n", "\n");
+
+/** Las clases de ancho, con cualquier variante delante (`sm:`) y con `!` o sin él. */
+const anchos = (clases: string[]) => clases.filter((c) => /(?:^|:)!?(?:w|size|basis)-/.test(c));
+
+test("el tipo de documento tiene ancho fijo, y el número ocupa el resto de la fila", () => {
+	const campos = clasesDeCampos(PAGINA_LIBRO);
+	const tipo = campos.get("lr-tipo-doc") ?? [];
+	const numero = campos.get("lr-num-doc") ?? [];
+	assert.deepEqual(anchos(tipo), ["w-28"], "el select no puede llevar w-full");
+	assert.ok(tipo.includes("shrink-0"));
+	assert.deepEqual(anchos(numero), [], "el número no lleva ancho: toma el que sobra");
+	assert.ok(numero.includes("min-w-0") && numero.includes("flex-1"));
+	// Fuera de su lugar en la fila, se ven como los demás campos.
+	const aspecto = (clases: string[]) => clases.filter((c) => !/^(?:mt-|w-|min-w-|flex-1$|shrink-0$)/.test(c));
+	const delNombre = aspecto(campos.get("lr-nombre") ?? []);
+	assert.ok(delNombre.length > 0);
+	assert.deepEqual(aspecto(tipo), delNombre);
+	assert.deepEqual(aspecto(numero), delNombre);
+});
+
+test("ningún campo lleva dos anchos ni dos márgenes superiores que se pisen", () => {
+	const campos = clasesDeCampos(PAGINA_LIBRO);
+	assert.deepEqual(
+		[...campos.keys()],
+		["lr-nombre", "lr-tipo-doc", "lr-num-doc", "lr-domicilio", "lr-telefono", "lr-email", "lr-apoderado", "lr-bien", "lr-monto", "lr-descripcion", "lr-detalle", "lr-pedido"],
+	);
+	for (const [id, clases] of campos) {
+		if (id !== "lr-tipo-doc" && id !== "lr-num-doc") assert.deepEqual(anchos(clases), ["w-full"], id);
+		const margenes = clases.filter((c) => /^-?m[ty]?-/.test(c));
+		assert.ok(margenes.length <= 1, `${id}: ${margenes.join(" ")}`);
+	}
+});
