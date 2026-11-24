@@ -1,0 +1,17 @@
+// SOLO PARA LAS MIGRACIONES DE LA D1 DEL LIBRO, en local y en remoto. No despliega
+// nada: no tiene `name` ni `main`. El Worker se configura en wrangler.jsonc.
+//
+// Va sin `database_id`: wrangler busca la base por su nombre, y el nombre es lo que
+// evita aplicar las migraciones sobre otra. Las ordenes remotas son de Katsumi.
+//
+//   npx wrangler d1 migrations list libro-reclamaciones --remote -c libro.wrangler.jsonc
+//   npx wrangler d1 migrations apply libro-reclamaciones --remote -c libro.wrangler.jsonc
+//
+// Desde apps/landing, no desde la raiz: en la raiz, npx resuelve otro wrangler.
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"compatibility_date": "2026-07-31",
+	"d1_databases": [
+		{ "binding": "LIBRO", "database_name": "libro-reclamaciones", "migrations_dir": "migrations" }
+	]
+}
