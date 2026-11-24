@@ -18,7 +18,10 @@
  * - Lo ya publicado en el sitio: FAQ (visita tecnica, garantia del fabricante),
  *   Contact (zonas de atencion) y Asistente (el sitio no compromete precios ni
  *   plazos).
- * Lo que ninguna de las dos fuentes dice va marcado [COMPLETAR] o [VERIFICAR].
+ * - Lo que ninguna de las dos decia (aceptacion, visita, garantia de CCTV, tableros
+ *   y domotica, autoridades): decisiones de Katsumi del 2026-11-23, en la misma
+ *   carpeta, CORRECCIONES_TEXTOS_FASE1_2026-11-23.md (sha256 7aca6c24), seccion B.
+ *   Las clausulas para el abogado (A.10 y B.7) estan en su seccion E, sin marca.
  *
  * Los anexos salen del registro de secciones. El de planes no tiene seccion
  * propia en el registro (el encargo fija dos entradas) y se publica con la de
@@ -98,7 +101,7 @@ const listaServicios = SECCIONES.find((s) => s.id === "servicios")?.bienes ?? []
 		<h3 id="ley">9. Ley aplicable</h3>
 		<p>
 			Estos términos se rigen por las leyes de la República del Perú, en particular por el Código de Protección y Defensa del
-			Consumidor. <mark>[COMPLETAR jurisdicción, VERIFICAR con un abogado]</mark>
+			Consumidor. Nada de lo anterior limita tu derecho a acudir al INDECOPI o a las demás autoridades competentes.
 		</p>
 
 		<h3 id="anexos">10. Anexos por tipo de contratación</h3>
@@ -129,7 +132,8 @@ const listaServicios = SECCIONES.find((s) => s.id === "servicios")?.bienes ?? []
 					validez menor, como puede ocurrir en servicios con materiales de precio variable o con proveedores externos. Una cotización
 					vencida no se reactiva sin revisar sus precios.
 				</p>
-				<p><mark>[COMPLETAR: cómo se acepta una cotización]</mark></p>
+				{/* Aceptacion: decision de Katsumi, 2026-11-23. */}
+				<p>La cotización se acepta por escrito —por correo o por WhatsApp— y con el pago del adelanto que corresponda.</p>
 
 				{/* [§11] */}
 				<h3>A.3. Cambios de alcance</h3>
@@ -138,11 +142,11 @@ const listaServicios = SECCIONES.find((s) => s.id === "servicios")?.bienes ?? []
 					formal o una nueva cotización, que rige desde que la aceptas.
 				</p>
 
-				{/* Publicado en la FAQ del sitio; el extracto no trata la visita tecnica. */}
+				{/* La primera frase, de la FAQ del sitio; el costo, decision de Katsumi, 2026-11-23. */}
 				<h3>A.4. Visita técnica</h3>
 				<p>
-					Muchas evaluaciones se resuelven con fotos y una conversación. Si la visita técnica es necesaria, te lo indicamos antes de
-					coordinarla. <mark>[COMPLETAR: si la visita tiene costo y cuándo]</mark>
+					Muchas evaluaciones se resuelven con fotos y una conversación. Si la visita técnica es necesaria, tiene un costo que te
+					informamos antes de coordinarla y que descontamos del trabajo si lo contratas.
 				</p>
 
 				{/* [§6] */}
@@ -201,8 +205,13 @@ const listaServicios = SECCIONES.find((s) => s.id === "servicios")?.bienes ?? []
 						<strong>Consultoría y documentación técnica:</strong> cubre las correcciones documentales dentro del alcance contratado. No
 						garantiza la ejecución, la aprobación de terceros ni resultados comerciales, legales o administrativos externos.
 					</li>
+					{/* No sale de [§9]: decision de Katsumi, 2026-11-23. */}
+					<li>
+						<strong>CCTV y seguridad electrónica, tableros y control industrial, y domótica:</strong> cubre la instalación y la
+						configuración ejecutadas por TOGUCHI; los equipos mantienen la garantía de su fabricante. No cubre manipulación ni cambios
+						de configuración hechos por terceros, sobrecargas, humedad ni uso indebido.
+					</li>
 				</ul>
-				<p><mark>[COMPLETAR: alcance de la garantía en CCTV y seguridad electrónica, tableros y control industrial, y domótica, que la fuente no detalla]</mark></p>
 
 				{/* [§10] */}
 				<h3>A.10. Cancelaciones</h3>
@@ -213,7 +222,6 @@ const listaServicios = SECCIONES.find((s) => s.id === "servicios")?.bienes ?? []
 					<li>Después de iniciar el servicio: cobramos el avance ejecutado, los materiales usados, la visita técnica y la movilidad.</li>
 					<li>En fabricación digital e impresión 3D, si la producción ya empezó, no hay reembolso, salvo una falla imputable a TOGUCHI.</li>
 				</ul>
-				<p><mark>[VERIFICAR con abogado: estas condiciones frente al Código de Protección y Defensa del Consumidor]</mark></p>
 
 				{/* [§12]; las zonas, de la seccion de contacto publicada (Contact.astro). */}
 				<h3>A.11. Entrega y zona de atención</h3>
@@ -269,7 +277,6 @@ const listaServicios = SECCIONES.find((s) => s.id === "servicios")?.bienes ?? []
 					Puedes darte de baja en cualquier momento, avisándonos por escrito antes del inicio del siguiente periodo, sin penalidad,
 					salvo una permanencia pactada por escrito. No se devuelve el periodo en curso ya cobrado ni el pago inicial.
 				</p>
-				<p><mark>[VERIFICAR con abogado: la no devolución frente al Código de Protección y Defensa del Consumidor]</mark></p>
 
 				<h3>B.8. Si dejamos de prestar el servicio</h3>
 				<p>Te avisamos con sesenta (60) días de anticipación y dejamos tu objeto apuntando al destino que nos indiques.</p>

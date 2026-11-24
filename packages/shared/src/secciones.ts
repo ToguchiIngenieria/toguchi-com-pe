@@ -58,10 +58,10 @@ export const SECCIONES: readonly SeccionVenta[] = [
 		anclaTerminos: "tienda",
 		// Sin codigo todavia: tendra su propio encargo. No se publica nada suyo.
 		activa: false,
-		// [VERIFICAR nombres comerciales con Katsumi]
+		// Nombres comerciales: decision de Katsumi, 2026-11-23, tomados del diseño.
 		bienes: [
-			{ id: "tienda-stand-resenas", nombre: "Stand de reseñas", tipo: "producto" },
-			{ id: "tienda-tarjeta-nfc", nombre: "Tarjeta NFC", tipo: "producto" },
+			{ id: "tienda-stand-resenas", nombre: "Stand NFC de reseñas", tipo: "producto" },
+			{ id: "tienda-tarjeta-nfc", nombre: "Tarjeta de presentación NFC", tipo: "producto" },
 		],
 	},
 ];

@@ -65,8 +65,13 @@ test("Jueves y Viernes Santo de la lista caen 3 y 2 días antes de Pascua, calcu
 	assert.notEqual(pascua(2026), "2026-04-12");
 });
 
-test("cada feriado lleva su norma marcada para verificar", () => {
-	for (const anio of [2026, 2027]) for (const f of FERIADOS[anio]) assert.match(f.norma, /\[VERIFICAR norma\]/, f.fecha);
+test("cada feriado lleva su norma marcada para verificar, salvo el 7 de junio, que es la Ley 31788", () => {
+	for (const anio of [2026, 2027]) {
+		for (const f of FERIADOS[anio]) {
+			if (f.fecha === `${anio}-06-07`) assert.equal(f.norma, "Ley 31788", f.fecha);
+			else assert.match(f.norma, /\[VERIFICAR norma\]/, f.fecha);
+		}
+	}
 });
 
 test("día hábil: lunes sí; sábado, domingo y feriado no", () => {
