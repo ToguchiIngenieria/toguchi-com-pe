@@ -20,9 +20,14 @@
  *
  * Plazos, bases legales y demas marcas resueltas: decisiones de Katsumi del
  * 2026-11-23, en 99_REPORTES\LIBRO_RECLAMACIONES_2026-11-22\
- * CORRECCIONES_TEXTOS_FASE1_2026-11-23.md (sha256 7aca6c24), seccion A. La marca
- * del apartado 3 sigue: el 2026-11-23 se midio que produccion SI carga analitica
- * (Cloudflare inserta beacon.min.js al servir) y espera la decision de Katsumi.
+ * CORRECCIONES_TEXTOS_FASE1_2026-11-23.md (sha256 7aca6c24), seccion A.
+ *
+ * Apartado 3: Katsumi mantiene Cloudflare Web Analytics (2026-11-23) y el texto es
+ * el del chat PANEL. La etiqueta la inserta Cloudflare al servir y no esta en este
+ * repositorio. Las fuentes de lo que se atribuye a Cloudflare van en el informe.
+ *
+ * Inscripciones en el RNPDP: nombres y codigos comprobados contra las tres
+ * constancias, en la carpeta RNPDP del mismo encargo.
  *
  * Un apartado por tratamiento. El de la tienda queda escrito detras de
  * `seccionActiva("tienda")`, que hoy es false: la politica describe lo que se
@@ -34,6 +39,11 @@ import { PROVEEDOR, RUTAS_LEGALES, seccionActiva } from "@toguchi/shared";
 const ACTUALIZADA = "22 de noviembre de 2026";
 const BORRADOR = true;
 const tienda = seccionActiva("tienda");
+const BANCOS = {
+	contacto: { nombre: "Usuarios de la página web", codigo: "PJ-2026-6497" },
+	libro: { nombre: "Quejas y reclamos", codigo: "PJ-2026-6496" },
+	prospeccion: { nombre: "Prospecto de clientes", codigo: "PJ-2026-6498" },
+};
 ---
 
 <BaseLayout
@@ -59,8 +69,9 @@ const tienda = seccionActiva("tienda");
 			<a href={`mailto:${PROVEEDOR.correo}`}>{PROVEEDOR.correo}</a>.
 		</p>
 		<p>
-			Inscripción de los bancos de datos personales en el Registro Nacional de Protección de Datos Personales:
-			en trámite ante la Autoridad Nacional de Protección de Datos Personales.
+			Nuestros bancos de datos personales están inscritos en el Registro Nacional de Protección de Datos Personales:
+			«{BANCOS.contacto.nombre}» (código {BANCOS.contacto.codigo}), «{BANCOS.libro.nombre}» (código {BANCOS.libro.codigo})
+			y «{BANCOS.prospeccion.nombre}» (código {BANCOS.prospeccion.codigo}).
 		</p>
 
 		<h2 id="tratamientos">2. Qué datos tratamos y para qué</h2>
@@ -76,6 +87,9 @@ const tienda = seccionActiva("tienda");
 			<li>
 				<strong>Base legal.</strong>
 				La aplicación de medidas precontractuales que tú solicitas al escribirnos (Ley 29733, artículo 14, numeral 5).
+			</li>
+			<li>
+				<strong>Banco de datos:</strong> «{BANCOS.contacto.nombre}», inscrito con el código {BANCOS.contacto.codigo}.
 			</li>
 			<li>
 				<strong>Dónde se guardan y quién los trata por encargo nuestro.</strong> En Cloudflare Workers KV, un servicio de
@@ -111,6 +125,9 @@ const tienda = seccionActiva("tienda");
 				011-2011-PCM, y sus modificatorias.
 			</li>
 			<li>
+				<strong>Banco de datos:</strong> «{BANCOS.libro.nombre}», inscrito con el código {BANCOS.libro.codigo}.
+			</li>
+			<li>
 				<strong>Dónde se guardan y quién los trata por encargo nuestro.</strong> En una base de datos de Cloudflare, Inc. usada
 				solo para el Libro de Reclamaciones, lo que supone una transferencia internacional de datos. Te respondemos por correo
 				desde <a href={`mailto:${PROVEEDOR.correo}`}>{PROVEEDOR.correo}</a>, un servicio de correo de Google LLC, o por carta a
@@ -140,6 +157,9 @@ const tienda = seccionActiva("tienda");
 				<strong>Base legal.</strong>
 				Se trata de datos que constan en fuentes accesibles al público (Ley 29733, artículo 14, numeral 2), usados solo para
 				ofrecer servicios a empresas.
+			</li>
+			<li>
+				<strong>Banco de datos:</strong> «{BANCOS.prospeccion.nombre}», inscrito con el código {BANCOS.prospeccion.codigo}.
 			</li>
 			<li>
 				<strong>Quién los trata por encargo nuestro.</strong> La búsqueda en fuentes públicas la hace un asistente automatizado
@@ -173,9 +193,20 @@ const tienda = seccionActiva("tienda");
 
 		<h2 id="navegacion">3. Cuando navegas por el sitio</h2>
 		<p>
-			Este sitio no instala cookies propias ni herramientas de analítica o de publicidad en tu navegador
-			<mark>[VERIFICAR en el panel de Cloudflare: que no esté activa la analítica en la zona, y si Cloudflare fija cookies de seguridad propias, como __cf_bm]</mark>. Cloudflare, Inc., que aloja el sitio,
-			procesa tu dirección IP y los datos técnicos de la conexión para entregarte las páginas y protegerlas de ataques.
+			Este sitio no instala cookies propias ni herramientas de publicidad en tu navegador.
+		</p>
+		<p>
+			Para saber cuántas visitas recibe el sitio y cómo funcionan sus páginas, usamos Cloudflare Web Analytics, un servicio de
+			Cloudflare, Inc., que trata estos datos por encargo nuestro. Al abrir una página, tu navegador carga un script de
+			Cloudflare que le envía datos técnicos de la visita: la página visitada, la página de la que vienes, el navegador y el
+			sistema operativo, el país desde el que te conectas y los tiempos de carga. Según Cloudflare, este servicio no recopila
+			datos personales de los visitantes, no usa cookies ni el almacenamiento del navegador para seguirlos y no los identifica
+			por su dirección IP ni por otros datos. Nosotros solo vemos estadísticas de conjunto —visitas, páginas, países y tiempos
+			de carga—, sin datos que te identifiquen.
+		</p>
+		<p>
+			Cloudflare, Inc., que también aloja el sitio, procesa tu dirección IP y los datos técnicos de la conexión para entregarte
+			las páginas y protegerlas de ataques. Todo esto supone una transferencia internacional de datos (apartado 4).
 		</p>
 
 		<h2 id="transferencias">4. Transferencias internacionales</h2>
