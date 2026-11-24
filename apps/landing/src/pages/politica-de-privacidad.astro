@@ -26,7 +26,10 @@
  * el del chat PANEL. La etiqueta la inserta Cloudflare al servir y no esta en este
  * repositorio. Las fuentes de lo que se atribuye a Cloudflare van en el informe.
  *
- * Inscripciones en el RNPDP: nombres y codigos comprobados contra las tres
+ * Clientes (2.4): texto del chat PANEL con las decisiones de Katsumi del
+ * 2026-11-24. Los plazos van sin numero de años: no estan verificados.
+ *
+ * Inscripciones en el RNPDP: nombres y codigos comprobados contra las cuatro
  * constancias, en la carpeta RNPDP del mismo encargo.
  *
  * Un apartado por tratamiento. El de la tienda queda escrito detras de
@@ -43,6 +46,7 @@ const BANCOS = {
 	contacto: { nombre: "Usuarios de la página web", codigo: "PJ-2026-6497" },
 	libro: { nombre: "Quejas y reclamos", codigo: "PJ-2026-6496" },
 	prospeccion: { nombre: "Prospecto de clientes", codigo: "PJ-2026-6498" },
+	clientes: { nombre: "Clientes", codigo: "PJ-2026-6499" },
 };
 ---
 
@@ -70,12 +74,12 @@ const BANCOS = {
 		</p>
 		<p>
 			Los bancos de datos personales de estos tratamientos están inscritos en el Registro Nacional de Protección de Datos Personales:
-			«{BANCOS.contacto.nombre}» (código {BANCOS.contacto.codigo}), «{BANCOS.libro.nombre}» (código {BANCOS.libro.codigo})
-			y «{BANCOS.prospeccion.nombre}» (código {BANCOS.prospeccion.codigo}).
+			«{BANCOS.contacto.nombre}» (código {BANCOS.contacto.codigo}), «{BANCOS.libro.nombre}» (código {BANCOS.libro.codigo}),
+			«{BANCOS.prospeccion.nombre}» (código {BANCOS.prospeccion.codigo}) y «{BANCOS.clientes.nombre}» (código {BANCOS.clientes.codigo}).
 		</p>
 
 		<h2 id="tratamientos">2. Qué datos tratamos y para qué</h2>
-		<p>Tratamos datos personales en {tienda ? "cuatro" : "tres"} actividades. Cada una tiene su apartado.</p>
+		<p>Tratamos datos personales en {tienda ? "cinco" : "cuatro"} actividades. Cada una tiene su apartado.</p>
 
 		<h3 id="contacto">2.1. Formulario de contacto y asistente de la web</h3>
 		<ul>
@@ -178,9 +182,37 @@ const BANCOS = {
 			</li>
 		</ul>
 
+		<h3 id="clientes">2.4. Si nos contratas</h3>
+		<ul>
+			<li>
+				<strong>Qué datos.</strong> Tu nombre o razón social, tu DNI o RUC, la dirección del trabajo y la de facturación, tu
+				teléfono y tu correo, y los datos del servicio contratado, de los pagos y de la garantía.
+			</li>
+			<li>
+				<strong>Para qué.</strong> Para preparar y ejecutar los trabajos que contratas, emitir los comprobantes de pago,
+				atender la garantía y cumplir nuestras obligaciones tributarias y contables.
+			</li>
+			<li>
+				<strong>Base legal.</strong> La ejecución del contrato que celebras con nosotros (Ley 29733, artículo 14, numeral 5) y
+				las obligaciones que nos impone la normativa tributaria.
+			</li>
+			<li>
+				<strong>Banco de datos:</strong> «{BANCOS.clientes.nombre}», inscrito con el código {BANCOS.clientes.codigo}.
+			</li>
+			<li>
+				<strong>Quién los trata por encargo nuestro.</strong> Google LLC (correo de la empresa) y Anthropic, PBC (asistentes de
+				inteligencia artificial que usamos para organizar la información de nuestros clientes y preparar cotizaciones). Los
+				comprobantes electrónicos se informan a la SUNAT, como exige la ley.
+			</li>
+			<li>
+				<strong>Cuánto tiempo.</strong> Mientras dure nuestra relación comercial y, después, durante el plazo que la normativa
+				tributaria y contable exige conservar los comprobantes y sus registros, y el de la garantía.
+			</li>
+		</ul>
+
 		{tienda && (
 			<>
-				<h3 id="tienda">2.4. Compras en la tienda</h3>
+				<h3 id="tienda">2.5. Compras en la tienda</h3>
 				<ul>
 					<li><strong>Qué datos.</strong> <mark>[COMPLETAR datos de compra y de entrega]</mark>.</li>
 					<li><strong>Para qué.</strong> <mark>[COMPLETAR]</mark>.</li>
