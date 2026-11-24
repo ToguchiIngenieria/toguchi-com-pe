@@ -5,6 +5,8 @@ import tailwindcss from '@tailwindcss/vite';
 
 import cloudflare from '@astrojs/cloudflare';
 
+import tarjetas from './src/integrations/tarjetas.mjs';
+
 // https://astro.build/config
 export default defineConfig({
   // Cada pagina como archivo (`libro-de-reclamaciones.html`) y no como carpeta
@@ -19,6 +21,9 @@ export default defineConfig({
   vite: {
     plugins: [tailwindcss()]
   },
+
+  // Pone en las tarjetas el enlace a la politica, con la ruta de @toguchi/shared.
+  integrations: [tarjetas()],
 
   adapter: cloudflare()
 });

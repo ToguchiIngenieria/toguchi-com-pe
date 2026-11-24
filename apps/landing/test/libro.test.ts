@@ -11,9 +11,11 @@
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { DIAS_HABILES_PLAZO, FERIADOS, esDiaHabil, fechaLima, fechaLimite, horaLima } from "../src/lib/plazo.ts";
 import { LIMITES, normalizarMonto, validarHoja } from "../src/lib/libro.ts";
+import { MARCA_PRIVACIDAD, paginasDeTarjeta, ponerEnlace } from "../src/integrations/tarjetas.mjs";
 import { PROVEEDOR, RUTAS_LEGALES, SECCIONES, URLS_LEGALES, bienesActivos, opcionesLibro } from "@toguchi/shared";
 
 // ---------------------------------------------------------------- feriados y plazo
@@ -256,4 +258,29 @@ test("cada ruta canónica tiene su página: Astro enruta por nombre de archivo",
 		assert.equal(existsSync(pagina), true, `falta la página de ${ruta}`);
 	}
 	assert.equal(existsSync(new URL("../src/pages/no-existe.astro", import.meta.url)), false);
+});
+
+test("las dos tarjetas enlazan a la política, una vez y con la ruta de shared", () => {
+	const carpeta = fileURLToPath(new URL("../public/tarjeta", import.meta.url));
+	const paginas = paginasDeTarjeta(carpeta);
+	assert.deepEqual(
+		paginas.map((p) => p.slice(carpeta.length + 1).replaceAll("\\", "/")),
+		["civil/index.html", "index.html"],
+	);
+	const ancla = `<a href="${RUTAS_LEGALES.privacidad}"`;
+	for (const p of paginas) {
+		const fuente = readFileSync(p, "utf8");
+		assert.equal(fuente.includes(RUTAS_LEGALES.privacidad), false, `${p}: la ruta está escrita a mano`);
+		const html = ponerEnlace(fuente, p);
+		assert.equal(html.split(ancla).length - 1, 1, `${p}: falta el enlace`);
+		assert.match(html, /<a href="[^"]+"[^>]*>Privacidad<\/a>\s*<\/footer>/);
+		assert.equal(html.includes(MARCA_PRIVACIDAD), false);
+		// Fuera del enlace, nada cambia.
+		assert.equal(html.replace(RUTAS_LEGALES.privacidad, MARCA_PRIVACIDAD), fuente);
+	}
+});
+
+test("una tarjeta sin su marca, o con la marca repetida, detiene la compilación", () => {
+	assert.throws(() => ponerEnlace("<footer></footer>", "sin"), /aparece 0 veces/);
+	assert.throws(() => ponerEnlace(MARCA_PRIVACIDAD + MARCA_PRIVACIDAD, "doble"), /aparece 2 veces/);
 });
