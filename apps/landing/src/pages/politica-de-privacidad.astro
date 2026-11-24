@@ -15,7 +15,14 @@
  * - prospeccion: toguchi-gestion/src/prospectos.js (columnas y supresion) y
  *   99_REPORTES\TAREA_LEADS_TEXTO_2026-11-05.md (fuentes, herramientas, cuentas).
  *   Anthropic se nombra como encargado, con transferencia internacional, por
- *   decision de Katsumi del 2026-11-22.
+ *   decision de Katsumi del 2026-11-22. Las convocatorias ya no son fuente de
+ *   contactos: la tarea solo las usa como señal desde el 2026-11-22.
+ *
+ * Plazos, bases legales y demas marcas resueltas: decisiones de Katsumi del
+ * 2026-11-23, en 99_REPORTES\LIBRO_RECLAMACIONES_2026-11-22\
+ * CORRECCIONES_TEXTOS_FASE1_2026-11-23.md (sha256 7aca6c24), seccion A. La marca
+ * del apartado 3 sigue: el 2026-11-23 se midio que produccion SI carga analitica
+ * (Cloudflare inserta beacon.min.js al servir) y espera la decision de Katsumi.
  *
  * Un apartado por tratamiento. El de la tienda queda escrito detras de
  * `seccionActiva("tienda")`, que hoy es false: la politica describe lo que se
@@ -53,7 +60,7 @@ const tienda = seccionActiva("tienda");
 		</p>
 		<p>
 			Inscripción de los bancos de datos personales en el Registro Nacional de Protección de Datos Personales:
-			<mark>[COMPLETAR]</mark>.
+			en trámite ante la Autoridad Nacional de Protección de Datos Personales.
 		</p>
 
 		<h2 id="tratamientos">2. Qué datos tratamos y para qué</h2>
@@ -68,7 +75,7 @@ const tienda = seccionActiva("tienda");
 			<li><strong>Para qué.</strong> Para responderte, evaluar tu proyecto y prepararte una cotización.</li>
 			<li>
 				<strong>Base legal.</strong>
-				<mark>[VERIFICAR con un abogado: consentimiento al enviar, o medidas precontractuales a solicitud del titular (Ley 29733, art. 14)]</mark>.
+				La aplicación de medidas precontractuales que tú solicitas al escribirnos (Ley 29733, artículo 14, numeral 5).
 			</li>
 			<li>
 				<strong>Dónde se guardan y quién los trata por encargo nuestro.</strong> En Cloudflare Workers KV, un servicio de
@@ -81,7 +88,8 @@ const tienda = seccionActiva("tienda");
 			</li>
 			<li>
 				<strong>Cuánto tiempo.</strong>
-				<mark>[COMPLETAR plazo de conservación. Medido el 2026-11-22: hoy no hay ningún borrado automático, ni en Cloudflare ni en la copia local]</mark>.
+				Hasta doce (12) meses desde nuestro último contacto contigo; después los eliminamos. Si nos pides antes que los
+				borremos, lo hacemos.
 			</li>
 		</ul>
 
@@ -98,22 +106,23 @@ const tienda = seccionActiva("tienda");
 				que exige la normativa de protección al consumidor; y, si el INDECOPI lo solicita, remitírsela.
 			</li>
 			<li>
-				<strong>Base legal.</strong> El cumplimiento de una obligación legal: el Código de Protección y Defensa del Consumidor y
-				el reglamento del Libro de Reclamaciones <mark>[VERIFICAR norma y artículos]</mark>.
+				<strong>Base legal.</strong> El cumplimiento de una obligación legal: el Código de Protección y Defensa del Consumidor
+				(Ley 29571, artículos 150 a 152) y el Reglamento del Libro de Reclamaciones, aprobado por el Decreto Supremo
+				011-2011-PCM, y sus modificatorias.
 			</li>
 			<li>
 				<strong>Dónde se guardan y quién los trata por encargo nuestro.</strong> En una base de datos de Cloudflare, Inc. usada
 				solo para el Libro de Reclamaciones, lo que supone una transferencia internacional de datos. Te respondemos por correo
-				desde <a href={`mailto:${PROVEEDOR.correo}`}>{PROVEEDOR.correo}</a>
-				<mark>[VERIFICAR: proveedor del correo de la empresa]</mark>, o por carta a tu domicilio.
+				desde <a href={`mailto:${PROVEEDOR.correo}`}>{PROVEEDOR.correo}</a>, un servicio de correo de Google LLC, o por carta a
+				tu domicilio.
 			</li>
 			<li>
 				<strong>Avisos internos.</strong> Cuando llega una hoja, TOGUCHI recibe un aviso con su número, si es reclamo o queja,
 				la fecha de registro y la fecha límite. Ese aviso no lleva ningún dato tuyo.
 			</li>
 			<li>
-				<strong>Cuánto tiempo.</strong> Como mínimo dos (2) años desde el registro de la hoja
-				<mark>[VERIFICAR plazo legal]</mark>. <mark>[COMPLETAR: qué se hace con la hoja pasado ese plazo]</mark>.
+				<strong>Cuánto tiempo.</strong> Como mínimo dos (2) años desde el registro de la hoja, como exige el reglamento. Pasado
+				ese plazo, la eliminamos.
 			</li>
 		</ul>
 
@@ -121,15 +130,16 @@ const tienda = seccionActiva("tienda");
 		<ul>
 			<li>
 				<strong>Qué datos.</strong> Datos de empresas que ellas mismas publican en fuentes accesibles al público, como su sitio
-				web oficial, sus perfiles oficiales en redes sociales, convocatorias o registros de proveedores: el nombre de la empresa,
-				su sector, su correo y su teléfono corporativos, el WhatsApp de la empresa, su sitio web, su perfil de LinkedIn, su RUC y
+				web oficial, sus perfiles oficiales en redes sociales o registros de proveedores: el nombre de la empresa, su sector,
+				su correo y su teléfono corporativos, el WhatsApp de la empresa, su sitio web, su perfil de LinkedIn, su RUC y
 				nuestras notas sobre el contacto. Buscamos solo datos de empresas, pero la base puede contener correos nominales de
 				personas de contacto que la empresa publica, y el RUC de personas naturales con negocio, que son datos personales.
 			</li>
 			<li><strong>Para qué.</strong> Para ofrecer nuestros servicios a empresas.</li>
 			<li>
 				<strong>Base legal.</strong>
-				<mark>[VERIFICAR con un abogado: datos que constan en fuentes accesibles al público (Ley 29733, art. 14)]</mark>.
+				Se trata de datos que constan en fuentes accesibles al público (Ley 29733, artículo 14, numeral 2), usados solo para
+				ofrecer servicios a empresas.
 			</li>
 			<li>
 				<strong>Quién los trata por encargo nuestro.</strong> La búsqueda en fuentes públicas la hace un asistente automatizado
@@ -140,9 +150,12 @@ const tienda = seccionActiva("tienda");
 				<strong>Si no quieres que te contactemos.</strong> Escríbenos a <a href={`mailto:${PROVEEDOR.correo}`}>{PROVEEDOR.correo}</a>.
 				Suprimimos tus datos de contacto —correo, teléfono, WhatsApp y notas y, si eres persona natural, tu RUC— y conservamos
 				solo un registro mínimo para no volver a incorporarte.
-				<mark>[VERIFICAR: la supresión del sistema interno no alcanza la copia en Google Drive, que hoy se borra a mano]</mark>
+				La supresión alcanza también nuestras copias de trabajo.
 			</li>
-			<li><strong>Cuánto tiempo.</strong> <mark>[COMPLETAR plazo de conservación]</mark>.</li>
+			<li>
+				<strong>Cuánto tiempo.</strong> Hasta veinticuatro (24) meses desde que la empresa se incorpora a nuestra base; después
+				los eliminamos, salvo que haya una relación comercial en curso.
+			</li>
 		</ul>
 
 		{tienda && (
@@ -168,7 +181,8 @@ const tienda = seccionActiva("tienda");
 		<h2 id="transferencias">4. Transferencias internacionales</h2>
 		<p>
 			Los proveedores que tratan datos por encargo nuestro —Cloudflare, Inc., Google LLC y Anthropic, PBC— tienen sus servidores
-			fuera del Perú. <mark>[VERIFICAR con un abogado: países, garantías y comunicación a la Autoridad Nacional de Protección de Datos Personales]</mark>
+			fuera del Perú. Sus servidores están principalmente en los Estados Unidos y en otros países donde operan su
+			infraestructura, y aplican sus propias garantías contractuales de protección de datos.
 		</p>
 
 		<h2 id="derechos">5. Tus derechos</h2>
@@ -177,7 +191,10 @@ const tienda = seccionActiva("tienda");
 			datos. Escríbenos a <a href={`mailto:${PROVEEDOR.correo}`}>{PROVEEDOR.correo}</a> indicando tu nombre, tu documento de
 			identidad y el derecho que quieres ejercer.
 		</p>
-		<p>Plazos de respuesta: <mark>[COMPLETAR según el reglamento, D.S. 016-2024-JUS]</mark>.</p>
+		<p>
+			Te respondemos dentro de los plazos que fija el reglamento de la Ley 29733, aprobado por el Decreto Supremo
+			016-2024-JUS.
+		</p>
 		<p>
 			Si consideras que no atendimos tu solicitud, puedes reclamar ante la Autoridad Nacional de Protección de Datos Personales.
 		</p>
