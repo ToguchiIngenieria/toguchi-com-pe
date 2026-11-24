@@ -288,11 +288,11 @@ test("una tarjeta sin su marca, o con la marca repetida, detiene la compilación
 // ---------------------------------------------------------------- clases del formulario
 
 /**
- * Los campos de la hoja con sus clases ya resueltas: la de cada uno, con las
- * constantes de la cabecera puestas. Si un campo no se puede leer, lanza: un
- * campo sin clases no puede pasar por correcto.
+ * Los campos de la hoja y sus bloques, con sus clases ya resueltas: la de cada
+ * uno, con las constantes de la cabecera puestas. Si una no se puede leer, lanza:
+ * un campo sin clases no puede pasar por correcto.
  */
-function clasesDeCampos(fuente: string): Map<string, string[]> {
+function clasesDelFormulario(fuente: string): { campos: Map<string, string[]>; bloques: string[][] } {
 	const cabecera = /^---\n([\s\S]*?)\n---\n/.exec(fuente);
 	assert.ok(cabecera, "la página no tiene cabecera");
 	const constantes = new Map<string, string>();
@@ -303,14 +303,16 @@ function clasesDeCampos(fuente: string): Map<string, string[]> {
 			assert.ok(valor !== undefined, `${nombre} no está en la cabecera`);
 			return poner(valor);
 		});
+	const leer = (nombre: string, atributos: string): string[] => {
+		const clase = /\sclass=(?:"([^"]*)"|\{`([^`]*)`\}|\{(\w+)\})/.exec(atributos);
+		assert.ok(clase, `${nombre}: no se pudo leer su clase`);
+		return poner(clase[1] ?? clase[2] ?? "${" + clase[3] + "}").split(/\s+/).filter(Boolean);
+	};
+	const cuerpo = fuente.slice(cabecera[0].length);
 	const campos = new Map<string, string[]>();
-	for (const [, id, resto] of fuente.slice(cabecera[0].length).matchAll(/<(?:input|select|textarea)\s+id="(lr-[\w-]+)"([^<]*)/g)) {
-		const clase = /\sclass=(?:"([^"]*)"|\{`([^`]*)`\}|\{(\w+)\})/.exec(resto);
-		assert.ok(clase, `${id}: no se pudo leer su clase`);
-		const texto = clase[1] ?? clase[2] ?? "${" + clase[3] + "}";
-		campos.set(id, poner(texto).split(/\s+/).filter(Boolean));
-	}
-	return campos;
+	for (const [, id, resto] of cuerpo.matchAll(/<(?:input|select|textarea)\s+id="(lr-[\w-]+)"([^<]*)/g)) campos.set(id, leer(id, resto));
+	const bloques = [...cuerpo.matchAll(/<fieldset\b([^<]*)/g)].map(([, resto], i) => leer(`bloque ${i + 1}`, resto));
+	return { campos, bloques };
 }
 
 const PAGINA_LIBRO = readFileSync(fileURLToPath(new URL("../src/pages/libro-de-reclamaciones.astro", import.meta.url)), "utf8").replaceAll("\r\n", "\n");
@@ -319,7 +321,7 @@ const PAGINA_LIBRO = readFileSync(fileURLToPath(new URL("../src/pages/libro-de-r
 const anchos = (clases: string[]) => clases.filter((c) => /(?:^|:)!?(?:w|size|basis)-/.test(c));
 
 test("el tipo de documento tiene ancho fijo, y el número ocupa el resto de la fila", () => {
-	const campos = clasesDeCampos(PAGINA_LIBRO);
+	const { campos } = clasesDelFormulario(PAGINA_LIBRO);
 	const tipo = campos.get("lr-tipo-doc") ?? [];
 	const numero = campos.get("lr-num-doc") ?? [];
 	assert.deepEqual(anchos(tipo), ["w-28"], "el select no puede llevar w-full");
@@ -335,7 +337,7 @@ test("el tipo de documento tiene ancho fijo, y el número ocupa el resto de la f
 });
 
 test("ningún campo lleva dos anchos ni dos márgenes superiores que se pisen", () => {
-	const campos = clasesDeCampos(PAGINA_LIBRO);
+	const { campos } = clasesDelFormulario(PAGINA_LIBRO);
 	assert.deepEqual(
 		[...campos.keys()],
 		["lr-nombre", "lr-tipo-doc", "lr-num-doc", "lr-domicilio", "lr-telefono", "lr-email", "lr-apoderado", "lr-bien", "lr-monto", "lr-descripcion", "lr-detalle", "lr-pedido"],
@@ -345,4 +347,10 @@ test("ningún campo lleva dos anchos ni dos márgenes superiores que se pisen", 
 		const margenes = clases.filter((c) => /^-?m[ty]?-/.test(c));
 		assert.ok(margenes.length <= 1, `${id}: ${margenes.join(" ")}`);
 	}
+});
+
+test("los bloques pueden encogerse: un fieldset no desborda la página en el teléfono", () => {
+	const { bloques } = clasesDelFormulario(PAGINA_LIBRO);
+	assert.equal(bloques.length, 4);
+	for (const [i, clases] of bloques.entries()) assert.ok(clases.includes("min-w-0"), `bloque ${i + 1}: falta min-w-0`);
 });

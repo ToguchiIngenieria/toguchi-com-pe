@@ -32,7 +32,9 @@ const controlBase =
 const control = `mt-1.5 w-full ${controlBase}`;
 const error = "mt-1 text-sm text-red-300";
 const opcional = "font-normal normal-case tracking-normal text-silver/75";
-const bloque = "rounded-lg border border-white/10 bg-darker p-5 sm:p-6";
+/* min-w-0: un <fieldset> no baja del ancho mínimo de su contenido, y un campo con
+   ancho automático aporta el suyo natural: en el teléfono, la página se desborda. */
+const bloque = "min-w-0 rounded-lg border border-white/10 bg-darker p-5 sm:p-6";
 /* Una <legend> con float deja de pintarse sobre el borde del fieldset y se
    comporta como un bloque; lo que la sigue lleva `clear-left`. */
 const leyenda = "float-left mb-5 w-full border-b border-white/10 pb-3 text-sm font-semibold uppercase tracking-wide text-white";
