@@ -76,3 +76,11 @@ Hoy las builds de ramas de vista previa están **apagadas**: en Workers Builds, 
 configuran bindings de prueba para las vistas previas, con un KV y una D1 aparte. Sin eso, una
 vista previa del Libro de Reclamaciones o del formulario de contacto escribiría en el KV `LEADS` y
 en la D1 del libro de producción. La Fase 2 del libro no arranca sin tener esto resuelto.
+
+**Resuelto el 2026-11-24 (Katsumi): esta es la condición vigente para la Fase 2.** Las builds de
+ramas siguen apagadas, y el binding de la D1 del libro va solo en el entorno de producción del
+wrangler, sin binding por defecto para otros entornos: en el nivel superior de
+`apps/landing/wrangler.jsonc`, que es producción, y nunca en un bloque `env` ni en `previews`, ni con
+`preview_database_id`. Wrangler no hereda `d1_databases` a un `env`, y `previews` declara los suyos
+(leído en wrangler 4.120.0). Lo que no cubre: `wrangler versions upload` usa el nivel superior y
+llevaría ese binding, y por eso las builds de ramas no se encienden sin cambiar esto antes.
