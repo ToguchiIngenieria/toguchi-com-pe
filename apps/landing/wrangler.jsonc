@@ -12,6 +12,16 @@
 	"kv_namespaces": [
 		{ "binding": "LEADS", "id": "62e3482416074ca7a6bfc770a39801e9" }
 	],
+	// La D1 del libro, solo en produccion: este nivel, y nunca en "env", en "previews" ni
+	// con "preview_database_id" (packages/shared/README.md, 2026-11-24).
+	"d1_databases": [
+		{
+			"binding": "LIBRO",
+			"database_name": "libro-reclamaciones",
+			"database_id": "86226fbc-f96f-4f1c-ae72-f715ee3d9621",
+			"migrations_dir": "migrations"
+		}
+	],
 	"main": "@astrojs/cloudflare/entrypoints/server",
 	"assets": {
 		"directory": "./dist",
