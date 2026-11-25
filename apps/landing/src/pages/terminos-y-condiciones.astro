@@ -1,8 +1,8 @@
 ---
 /**
- * /terminos-y-condiciones — BORRADOR redactado por Code el 2026-11-22.
- * Katsumi aprueba el texto antes de la fusion a `main`; si hay presupuesto, lo
- * revisa un abogado. Lo marcado con <mark> esta pendiente.
+ * /terminos-y-condiciones — redactados por Code desde el 2026-11-22.
+ * Katsumi aprobó el texto el 2026-11-25; si hay presupuesto, lo
+ * revisa un abogado. Lo marcado con <mark> esta pendiente: hoy, solo el anexo C.
  *
  * Estructura: una parte general y un anexo por seccion de venta, cada uno con
  * su ancla, para que cada seccion enlace al suyo (#servicios, #planes, #tienda).
@@ -13,8 +13,8 @@
  *   chat PANEL saco de `06_CRM\POLITICA_COMERCIAL.md` con solo lo de cara al
  *   cliente, porque esta sesion no puede leer 06_CRM. Cada bloque cita su seccion
  *   de origen, [§N], en un comentario: nunca en el texto publicado. Esa politica
- *   esta «en revision/aprobacion»: estos anexos son borrador hasta que Katsumi
- *   los apruebe.
+ *   estaba «en revision/aprobacion»: los anexos se publican porque Katsumi los
+ *   aprobó el 2026-11-25.
  * - Lo ya publicado en el sitio: FAQ (visita tecnica, garantia del fabricante),
  *   Contact (zonas de atencion) y Asistente (el sitio no compromete precios ni
  *   plazos).
@@ -32,8 +32,8 @@
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { PROVEEDOR, RUTAS_LEGALES, SECCIONES, seccionActiva } from "@toguchi/shared";
 
-const ACTUALIZADOS = "22 de noviembre de 2026";
-const BORRADOR = true;
+const ACTUALIZADOS = "25 de noviembre de 2026";
+const BORRADOR = false;
 const servicios = seccionActiva("servicios");
 const tienda = seccionActiva("tienda");
 const listaServicios = SECCIONES.find((s) => s.id === "servicios")?.bienes ?? [];
