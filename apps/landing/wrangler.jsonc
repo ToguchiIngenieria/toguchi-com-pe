@@ -4,7 +4,9 @@
 	"compatibility_flags": ["global_fetch_strictly_public"],
 	"name": "toguchi-landing",
 	"workers_dev": true,
-	"preview_urls": true,
+	// Una version subida sin desplegar tendria una direccion con los datos de produccion
+	// (Katsumi, 2026-11-25).
+	"preview_urls": false,
 	"routes": [
 		{ "pattern": "toguchi.com.pe", "custom_domain": true },
 		{ "pattern": "www.toguchi.com.pe", "custom_domain": true }
