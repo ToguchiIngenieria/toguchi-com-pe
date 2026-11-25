@@ -1,0 +1,79 @@
+/**
+ * RECIBIR UN ENVIO DEL LIBRO: validar, registrar y responder.
+ *
+ * Vive fuera de /api/libro para poder probarlo entero contra una D1 local: la ruta
+ * solo le pasa la base, el instante y la IP.
+ *
+ * - UN ERROR NO SE DISFRAZA DE EXITO. Si la hoja no quedo en la base, la respuesta lo
+ *   dice y da el correo: un reclamo que se pierde en silencio incumple la ley.
+ * - NADA DEL RECLAMANTE VA A LA CONSOLA. Se escribe el mensaje del error, que nombra la
+ *   regla rota y no los valores.
+ * - El honeypot `website` es el del formulario de leads: si viene lleno se responde
+ *   como si nada, con `registrado: false`, para no enseñarle al bot que fue detectado.
+ *   La pagina muestra eso como lo que es: no se registro.
+ */
+import { PROVEEDOR, bienesActivos } from "@toguchi/shared";
+import { hojaHTML, paginaConstancia, paginaRechazo } from "./constancia.ts";
+import { validarHoja, type Errores } from "./libro.ts";
+import { registrarHoja, type BaseLibro } from "./registro.ts";
+
+export interface Contexto {
+	readonly db: BaseLibro | undefined;
+	readonly ahora: Date;
+	readonly ip: string | null;
+}
+
+const NO_SE_REGISTRO: Errores = {
+	formulario: `No pudimos registrar tu hoja. Inténtalo de nuevo y, si vuelve a fallar, escríbenos a ${PROVEEDOR.correo}.`,
+};
+
+/** Un formulario sin JavaScript pide una pagina; el de la pagina pide JSON. */
+function quierePagina(request: Request): boolean {
+	return (request.headers.get("accept") ?? "").includes("text/html");
+}
+
+export async function recibirEnvio(request: Request, { db, ahora, ip }: Contexto): Promise<Response> {
+	const html = quierePagina(request);
+	const responder = (status: number, cuerpo: Record<string, unknown>, pagina: string) =>
+		new Response(html ? pagina : JSON.stringify(cuerpo), {
+			status,
+			headers: {
+				"Content-Type": html ? "text/html; charset=utf-8" : "application/json; charset=utf-8",
+				"Cache-Control": "no-store",
+			},
+		});
+	const rechazar = (status: number, errores: Errores) => responder(status, { ok: false, errores }, paginaRechazo(errores));
+
+	let datos: FormData;
+	try {
+		datos = await request.formData();
+	} catch {
+		return rechazar(400, { formulario: "No se pudo leer el formulario." });
+	}
+
+	if (String(datos.get("website") || "").length > 0) {
+		return responder(200, { ok: true, registrado: false }, paginaRechazo(NO_SE_REGISTRO));
+	}
+
+	const entrada: Record<string, string> = {};
+	for (const [k, v] of datos.entries()) {
+		if (typeof v === "string") entrada[k] = v;
+	}
+
+	const bienes = new Map(bienesActivos().map((b) => [b.id, b]));
+	const r = validarHoja(entrada, new Set(bienes.keys()));
+	if (!r.ok) return rechazar(400, r.errores);
+
+	try {
+		if (!db) throw new Error("falta el binding LIBRO");
+		const hoja = await registrarHoja(db, r.hoja, bienes.get(r.hoja.bien)!, { ahora, ip });
+		return responder(
+			200,
+			{ ok: true, registrado: true, numero: hoja.numero, fechaLimite: hoja.fecha_limite, constancia: hojaHTML(hoja) },
+			paginaConstancia(hoja),
+		);
+	} catch (err) {
+		console.error("Libro de Reclamaciones: la hoja no se registro:", err instanceof Error ? err.message : "error desconocido");
+		return rechazar(500, NO_SE_REGISTRO);
+	}
+}
