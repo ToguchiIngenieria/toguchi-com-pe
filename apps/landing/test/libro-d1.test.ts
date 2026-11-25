@@ -14,7 +14,8 @@
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
 import { execFileSync } from "node:child_process";
-import { mkdtempSync, rmSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { mkdtempSync, readFileSync, rmSync } from "node:fs";
 import { createRequire } from "node:module";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -143,7 +144,7 @@ const cuenta = async () => Number((await consulta("SELECT count(*) AS n FROM hoj
 
 // ---------------------------------------------------------------- la migracion
 
-test("la migración crea lo declarado y nada más, y queda anotada", async () => {
+test("las migraciones crean lo declarado y nada más, y quedan anotadas", async () => {
 	const filas = await consulta("SELECT type, name FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' AND name NOT LIKE '_cf_%' ORDER BY type, name");
 	assert.deepEqual(filas.map((f) => `${f.type} ${f.name}`), [
 		"table correlativos",
@@ -158,14 +159,24 @@ test("la migración crea lo declarado y nada más, y queda anotada", async () =>
 		"trigger hojas_numero_avanza",
 		"trigger hojas_numero_siguiente",
 		"trigger hojas_rectificacion_con_fecha",
+		"trigger hojas_retenida_se_conserva",
 		"trigger hojas_se_conserva",
 		"trigger hojas_sin_reemplazo",
 		"view hojas_por_avisar",
 		"view hojas_por_recordar",
 		"view hojas_vencidas",
 	]);
-	assert.deepEqual((await consulta("SELECT name FROM d1_migrations")).map((f) => f.name), ["0001_libro_de_reclamaciones.sql"]);
+	assert.deepEqual((await consulta("SELECT name FROM d1_migrations")).map((f) => f.name), ["0001_libro_de_reclamaciones.sql", "0002_hojas_retenidas.sql"]);
 	assert.match(wrangler("d1", "migrations", "list", BASE), /No migrations to apply/);
+});
+
+test("una migración ya aplicada en remoto no se edita: lo nuevo va en otra", () => {
+	// Los 16 primeros caracteres del sha256, con finales de línea LF.
+	const APLICADAS = { "0001_libro_de_reclamaciones.sql": "aa096158ec7fc4a7" };
+	for (const [nombre, huella] of Object.entries(APLICADAS)) {
+		const texto = readFileSync(join(APP, "migrations", nombre), "utf8").replaceAll("\r\n", "\n");
+		assert.equal(createHash("sha256").update(texto).digest("hex").slice(0, 16), huella, nombre);
+	}
 });
 
 // ---------------------------------------------------------------- el correlativo
@@ -343,7 +354,7 @@ test("todo bien del registro de secciones, activo o no, cabe en la hoja", async 
 // ---------------------------------------------------------------- lo registrado no cambia
 
 const RECTIFICABLES = ["nombre", "tipo_documento", "numero_documento", "domicilio", "telefono", "email", "apoderado"];
-const POSTERIORES = ["observaciones", "fecha_respuesta", "avisada_en", "recordada_en", "rectificada_en"];
+const POSTERIORES = ["observaciones", "fecha_respuesta", "avisada_en", "recordada_en", "rectificada_en", "retenida_desde"];
 const CALCULADAS = ["numero", "fecha_registro", "hora_registro", "conservar_hasta"];
 
 test("lo registrado no se modifica: cada columna está en una lista, y ninguna queda suelta", async () => {
@@ -444,14 +455,58 @@ test("una hoja se conserva dos años enteros, y solo después se puede eliminar"
 	await rechaza(ejecuta("DELETE FROM hojas WHERE numero = ?", justo.numero), motivo, "el último día");
 	await rechaza(ejecuta("DELETE FROM hojas"), motivo, "todas");
 	const antes = await cuenta();
-	// La orden propuesta: solo las vencidas que se respondieron.
-	const BORRAR = "DELETE FROM hojas WHERE numero IN (SELECT numero FROM hojas_vencidas WHERE respondida = 1)";
+	// La orden propuesta: solo las vencidas que se respondieron y nadie retuvo.
+	const BORRAR = "DELETE FROM hojas WHERE numero IN (SELECT numero FROM hojas_vencidas WHERE respondida = 1 AND retenida_desde IS NULL)";
 	await ejecuta(BORRAR);
 	assert.equal(await cuenta(), antes, "una vencida sin respuesta no se borra sola");
 	await ejecuta("UPDATE hojas SET observaciones = 'Inventada', fecha_respuesta = ? WHERE numero = ?", uno, vencida.numero);
 	await ejecuta(BORRAR);
 	assert.equal(await cuenta(), antes - 1);
 	assert.equal((await consulta("SELECT count(*) AS n FROM hojas WHERE numero = ?", vencida.numero))[0].n, 0);
+});
+
+test("una hoja retenida no se elimina aunque haya vencido, y al quitar la marca sí", async () => {
+	const [{ hoy, uno }] = await consulta("SELECT date('now', '-5 hours') AS hoy, date('now', '-5 hours', '-2 years', '-1 day') AS uno");
+	const motivo = "una hoja retenida no se elimina";
+	const retenida = await registra({ registrada_en: `${uno}T17:00:00.000Z` });
+	const libre = await registra({ registrada_en: `${uno}T17:00:00.000Z` });
+	assert.equal(retenida.retenida_desde, null, "nace sin marca");
+	for (const f of [retenida, libre]) await ejecuta("UPDATE hojas SET observaciones = 'Inventada', fecha_respuesta = ? WHERE numero = ?", uno, f.numero);
+
+	const MARCAR = "UPDATE hojas SET retenida_desde = date('now', '-5 hours') WHERE numero = ? RETURNING numero, retenida_desde";
+	assert.deepEqual(await consulta(MARCAR, retenida.numero), [{ numero: retenida.numero, retenida_desde: hoy }]);
+	const vista = async () => (await consulta("SELECT * FROM hojas_vencidas WHERE numero IN (?, ?) ORDER BY numero", retenida.numero, libre.numero));
+	assert.deepEqual(await vista(), [
+		{ numero: retenida.numero, conservar_hasta: retenida.conservar_hasta, respondida: 1, retenida_desde: hoy },
+		{ numero: libre.numero, conservar_hasta: libre.conservar_hasta, respondida: 1, retenida_desde: null },
+	]);
+
+	// Ni nombrandola, ni con la orden que olvida la marca: se rechaza entera y no borra la otra.
+	await rechaza(ejecuta("DELETE FROM hojas WHERE numero = ?", retenida.numero), motivo, "por su número");
+	await rechaza(ejecuta("DELETE FROM hojas WHERE numero IN (SELECT numero FROM hojas_vencidas WHERE respondida = 1)"), motivo, "sin mirar la marca");
+	assert.equal((await vista()).length, 2);
+
+	const BORRAR = "DELETE FROM hojas WHERE numero IN (SELECT numero FROM hojas_vencidas WHERE respondida = 1 AND retenida_desde IS NULL)";
+	await ejecuta(BORRAR);
+	assert.deepEqual((await vista()).map((f) => f.numero), [retenida.numero]);
+	assert.deepEqual(await consulta("UPDATE hojas SET retenida_desde = NULL WHERE numero = ? RETURNING retenida_desde", retenida.numero), [{ retenida_desde: null }]);
+	await ejecuta(BORRAR);
+	assert.deepEqual(await vista(), []);
+});
+
+test("la marca de retención es una fecha, y no anterior a la hoja", async () => {
+	const f = await registra();
+	for (const malo of ["", "si", "now", "24/11/2026", "2026-11-31", "2026-11-25T15:00:00.000Z"]) {
+		await rechaza(ejecuta("UPDATE hojas SET retenida_desde = ? WHERE id = ?", malo, f.id), malo === "now" ? SIN_FECHA : CHECK, `«${malo}»`);
+	}
+	await rechaza(ejecuta("UPDATE hojas SET retenida_desde = '2026-11-23' WHERE id = ?", f.id), CHECK, "antes del registro");
+	await ejecuta("UPDATE hojas SET retenida_desde = '2026-11-24' WHERE id = ?", f.id);
+	// De noche, el día de Lima no es el de UTC: la marca del mismo día entra.
+	const noche = await registra({ registrada_en: "2026-11-25T03:30:00.000Z" });
+	await ejecuta("UPDATE hojas SET retenida_desde = '2026-11-24' WHERE id = ?", noche.id);
+	// Retenida o no, dentro de sus dos años sigue mandando el plazo.
+	await ejecuta("UPDATE hojas SET retenida_desde = NULL WHERE id = ?", f.id);
+	await rechaza(ejecuta("DELETE FROM hojas WHERE id = ?", f.id), "una hoja se conserva al menos dos años");
 });
 
 test("un número eliminado no se vuelve a dar", async () => {
