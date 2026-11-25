@@ -15,7 +15,7 @@
 import { PROVEEDOR, bienesActivos } from "@toguchi/shared";
 import { hojaHTML, paginaConstancia, paginaRechazo } from "./constancia.ts";
 import { validarHoja, type Errores } from "./libro.ts";
-import { registrarHoja, type BaseLibro } from "./registro.ts";
+import { LIMITE_POR_CONEXION, registrarHoja, type BaseLibro } from "./registro.ts";
 
 export interface Contexto {
 	readonly db: BaseLibro | undefined;
@@ -25,6 +25,10 @@ export interface Contexto {
 
 const NO_SE_REGISTRO: Errores = {
 	formulario: `No pudimos registrar tu hoja. Inténtalo de nuevo y, si vuelve a fallar, escríbenos a ${PROVEEDOR.correo}.`,
+};
+
+const DEMASIADAS: Errores = {
+	formulario: `Ya registramos varias hojas desde tu conexión en las últimas ${LIMITE_POR_CONEXION.horas} horas. Si necesitas presentar otra, escríbenos a ${PROVEEDOR.correo}.`,
 };
 
 /** Un formulario sin JavaScript pide una pagina; el de la pagina pide JSON. */
@@ -67,6 +71,7 @@ export async function recibirEnvio(request: Request, { db, ahora, ip }: Contexto
 	try {
 		if (!db) throw new Error("falta el binding LIBRO");
 		const hoja = await registrarHoja(db, r.hoja, bienes.get(r.hoja.bien)!, { ahora, ip });
+		if (!hoja) return rechazar(429, DEMASIADAS);
 		return responder(
 			200,
 			{ ok: true, registrado: true, numero: hoja.numero, fechaLimite: hoja.fecha_limite, constancia: hojaHTML(hoja) },

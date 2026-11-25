@@ -18,7 +18,7 @@ import { recibirEnvio } from "../src/lib/envio.ts";
 import { LIMITES, validarHoja } from "../src/lib/libro.ts";
 import { NOTAS } from "../src/lib/notas.ts";
 import { fechaLimite } from "../src/lib/plazo.ts";
-import { centimos, ipValida, registrarHoja, type BaseLibro, type HojaRegistrada } from "../src/lib/registro.ts";
+import { LIMITE_POR_CONEXION, centimos, ipCanonica, registrarHoja, type BaseLibro, type HojaRegistrada } from "../src/lib/registro.ts";
 
 let db: Base;
 let cerrar: () => Promise<void> = async () => {};
@@ -53,6 +53,10 @@ const CAMPOS: Record<string, string> = {
 	website: "",
 };
 
+/** Una IP distinta en cada envío, del rango reservado para pruebas: el límite es por conexión. */
+let vistas = 0;
+const otraIp = () => `198.18.${Math.floor(++vistas / 250)}.${vistas % 250}`;
+
 /** Un POST como el del navegador: el cuerpo se serializa y se vuelve a leer. */
 function peticion(cambios: Record<string, string> = {}, accept = JSON_): Request {
 	const fd = new FormData();
@@ -70,12 +74,12 @@ interface Cuerpo {
 }
 
 async function enviar(cambios: Record<string, string> = {}, ctx: { db?: BaseLibro; ahora?: Date; ip?: string | null } = {}) {
-	const r = await recibirEnvio(peticion(cambios), { db, ahora: AHORA, ip: "192.0.2.1", ...ctx });
+	const r = await recibirEnvio(peticion(cambios), { db, ahora: AHORA, ip: otraIp(), ...ctx });
 	return { status: r.status, cabeceras: r.headers, cuerpo: (await r.json()) as Cuerpo };
 }
 
 async function enviarSinJs(cambios: Record<string, string> = {}) {
-	const r = await recibirEnvio(peticion(cambios, HTML), { db, ahora: AHORA, ip: "192.0.2.1" });
+	const r = await recibirEnvio(peticion(cambios, HTML), { db, ahora: AHORA, ip: otraIp() });
 	return { status: r.status, cabeceras: r.headers, texto: await r.text() };
 }
 
@@ -101,7 +105,7 @@ const DEL_RECLAMANTE = ["PRUEBA INVENTADA", "00000000", "Calle Inventada", "+51 
 // ---------------------------------------------------------------- el envio entero
 
 test("el primer envío es la hoja 00001-2026, y la fila guarda lo enviado y lo del servidor", async () => {
-	const { status, cabeceras, cuerpo } = await enviar();
+	const { status, cabeceras, cuerpo } = await enviar({}, { ip: "192.0.2.1" });
 	assert.equal(status, 200);
 	assert.equal(cabeceras.get("cache-control"), "no-store");
 	assert.equal(cabeceras.get("content-type"), "application/json; charset=utf-8");
@@ -162,7 +166,7 @@ test("dos envíos seguidos dan números consecutivos y distintos, y treinta a la
 
 test("el número, la fecha y el plazo salen del servidor: lo que mande el navegador se ignora", async () => {
 	const antes = Number((await estado()).ultimo);
-	const { cuerpo } = await enviar({ numero: "99999-2026", correlativo: "99999", anio: "2020", registrada_en: "2020-01-01T00:00:00.000Z", fecha_limite: "2020-01-01", ip: "203.0.113.9", observaciones: "x", retenida_desde: "2026-11-24" });
+	const { cuerpo } = await enviar({ numero: "99999-2026", correlativo: "99999", anio: "2020", registrada_en: "2020-01-01T00:00:00.000Z", fecha_limite: "2020-01-01", ip: "203.0.113.9", observaciones: "x", retenida_desde: "2026-11-24" }, { ip: "192.0.2.1" });
 	const f = await fila(cuerpo.numero);
 	assert.deepEqual([f.correlativo, f.fecha_registro, f.fecha_limite, f.ip, f.observaciones, f.retenida_desde], [antes + 1, "2026-11-24", "2026-12-17", "192.0.2.1", null, null]);
 });
@@ -203,9 +207,14 @@ test("el monto pasa a céntimos sin perder ninguno", () => {
 });
 
 test("la IP se guarda si tiene forma de IP, y si no, la hoja entra sin ella", async () => {
-	for (const ip of ["192.0.2.255", "2001:db8::ffff:192.0.2.255"]) assert.equal(ipValida(ip), ip);
-	for (const ip of [null, undefined, "", "1", "<script>", "192.0.2.1, 192.0.2.2", "x".repeat(46)]) assert.equal(ipValida(ip), null, String(ip));
-	for (const [ip, queda] of [[null, null], ["no es una ip", null], ["2001:db8::1", "2001:db8::1"]] as const) {
+	for (const [ip, queda] of [
+		["192.0.2.255", "192.0.2.255"], ["::ffff:192.0.2.7", "192.0.2.7"],
+		["2001:db8::1", "2001:0db8:0000:0000:0000:0000:0000:0001"], ["2001:DB8:1:2:3:4:5:6", "2001:0db8:0001:0002:0003:0004:0005:0006"],
+		["::", "0000:0000:0000:0000:0000:0000:0000:0000"], ["fe80::", "fe80:0000:0000:0000:0000:0000:0000:0000"], ["::1", "0000:0000:0000:0000:0000:0000:0000:0001"],
+		["64:ff9b::192.0.2.33", "0064:ff9b:0000:0000:0000:0000:c000:0221"],
+	] as const) assert.equal(ipCanonica(ip), queda, ip);
+	for (const ip of [null, undefined, "", "1", "<script>", "192.0.2.1, 192.0.2.2", "192.0.2.256", "192.0.2", "1:2:3:4:5:6:7", "1:2:3:4:5:6:7:8:9", "1::2::3", "1:2:3:4::5:6:7:8", "12345::", "g::", "::ffff:192.0.2.256", "x".repeat(46)]) assert.equal(ipCanonica(ip), null, String(ip));
+	for (const [ip, queda] of [[null, null], ["no es una ip", null], ["2001:db8::1", "2001:0db8:0000:0000:0000:0000:0000:0001"]] as const) {
 		assert.equal((await fila((await enviar({}, { ip })).cuerpo.numero)).ip, queda);
 	}
 });
@@ -239,7 +248,7 @@ test("si la base falla, se dice que no se registró, se da el correo y no sale n
 	const rota = (mensaje: string): BaseLibro => ({ prepare: () => ({ bind: () => ({ first: () => Promise.reject(new Error(mensaje)) }) }) });
 	const vacia: BaseLibro = { prepare: () => ({ bind: () => ({ first: async () => null }) }) };
 	for (const [base, motivo] of [[undefined, "falta el binding LIBRO"], [rota("D1_ERROR: inventado"), "D1_ERROR: inventado"], [vacia, "la base no devolvio la hoja registrada"]] as const) {
-		const { r, escrito } = await conConsola(() => enviar({}, { db: base }));
+		const { r, escrito } = await conConsola(() => enviar({}, { db: base, ip: null }));
 		assert.equal(r.status, 500);
 		assert.deepEqual([r.cuerpo.ok, r.cuerpo.registrado], [false, undefined]);
 		assert.ok(r.cuerpo.errores?.formulario.includes(PROVEEDOR.correo));
@@ -273,6 +282,63 @@ test("sin los feriados de 2028, desde el 2027-12-13 la hoja no entra, y lo dice;
 	assert.match(escrito, /Faltan los feriados de 2028/);
 	assert.ok(r.cuerpo.errores?.formulario.includes(PROVEEDOR.correo));
 	assert.deepEqual(await estado(), antes);
+});
+
+// ---------------------------------------------------------------- el limite por conexion
+
+const { hojas: TOPE, horas: HORAS } = LIMITE_POR_CONEXION;
+/** Manda n hojas a la vez y cuenta cuántas entraron. */
+const aLaVez = async (n: number, ip: (i: number) => string | null, ahora = AHORA) => {
+	const r = await Promise.all(Array.from({ length: n }, (_, i) => enviar({}, { ip: ip(i), ahora })));
+	return { entran: r.filter((x) => x.status === 200).length, no: r.filter((x) => x.status === 429) };
+};
+
+test("de una misma conexión entran cinco hojas en 24 horas, aunque lleguen todas a la vez", async () => {
+	assert.deepEqual([TOPE, HORAS], [5, 24]);
+	const antes = await estado();
+	const { entran, no } = await aLaVez(40, () => "192.0.2.50");
+	assert.deepEqual([entran, no.length], [5, 35]);
+	for (const x of no) {
+		assert.deepEqual(Object.keys(x.cuerpo), ["ok", "errores"]);
+		assert.ok(x.cuerpo.errores?.formulario.includes(PROVEEDOR.correo), "da otra vía");
+		assert.equal(x.cabeceras.get("cache-control"), "no-store");
+	}
+	// Los rechazados no consumen número: cinco hojas, cinco números.
+	const despues = await estado();
+	assert.deepEqual([Number(despues.hojas) - Number(antes.hojas), Number(despues.ultimo) - Number(antes.ultimo)], [5, 5]);
+	// Y las demás conexiones siguen entrando, también una que empieza igual.
+	assert.equal((await aLaVez(1, () => "192.0.2.5")).entran, 1);
+	assert.equal((await aLaVez(1, () => "192.0.2.51")).entran, 1);
+});
+
+test("el límite se libera a las 24 horas, y no antes", async () => {
+	const ip = "192.0.2.60";
+	const a = (ms: number) => new Date(AHORA.getTime() + ms);
+	assert.equal((await aLaVez(5, () => ip)).entran, 5);
+	assert.equal((await aLaVez(1, () => ip, a(HORAS * 3_600_000 - 1))).entran, 0);
+	assert.equal((await aLaVez(1, () => ip, a(HORAS * 3_600_000))).entran, 1);
+});
+
+test("una IPv6 se cuenta por su red /64, y otra red entra", async () => {
+	const { entran } = await aLaVez(8, (i) => `2001:db8:0:7::${i + 1}`);
+	assert.equal(entran, 5);
+	assert.equal((await aLaVez(1, () => "2001:db8:0:8::1")).entran, 1);
+	// La misma red, escrita de otra forma.
+	assert.equal((await aLaVez(1, () => "2001:db8::7:0:0:0:99")).entran, 0);
+});
+
+test("sin una IP reconocible no hay límite: la hoja entra", async () => {
+	assert.equal((await aLaVez(8, () => null)).entran, 8);
+	assert.equal((await aLaVez(8, () => "no es una ip")).entran, 8);
+});
+
+test("un envío inválido no gasta el límite, y sin JavaScript el 429 es una página", async () => {
+	const ip = "192.0.2.70";
+	for (let i = 0; i < 8; i++) assert.equal((await enviar({ nombre: "" }, { ip })).status, 400);
+	assert.equal((await aLaVez(5, () => ip)).entran, 5);
+	const r = await recibirEnvio(peticion({}, HTML), { db, ahora: AHORA, ip });
+	assert.equal(r.status, 429);
+	assert.match(await r.text(), /La hoja no se registró[\s\S]*Ya registramos varias hojas/);
 });
 
 // ---------------------------------------------------------------- el texto que llega
@@ -336,13 +402,14 @@ test("la constancia lleva la hoja completa, en el orden del formato, y sale de l
 });
 
 test("la constancia no lleva la IP ni nada que no sea del formato", async () => {
-	const { cuerpo } = await enviar();
-	assert.equal(JSON.stringify(cuerpo).includes("192.0.2.1"), false);
+	const { cuerpo } = await enviar({}, { ip: "192.0.2.9" });
+	assert.equal(JSON.stringify(cuerpo).includes("192.0.2.9"), false);
 	const f = await fila(cuerpo.numero);
-	assert.equal(f.ip, "192.0.2.1", "y en la base sí está");
+	assert.equal(f.ip, "192.0.2.9", "y en la base sí está");
 	const r = validarHoja(CAMPOS, new Set([CAMPOS.bien]));
 	assert.ok(r.ok);
-	const devuelta = await registrarHoja(db, r.hoja, bienesActivos().find((b) => b.id === CAMPOS.bien)!, { ahora: AHORA, ip: "192.0.2.1" });
+	const devuelta = await registrarHoja(db, r.hoja, bienesActivos().find((b) => b.id === CAMPOS.bien)!, { ahora: AHORA, ip: null });
+	assert.ok(devuelta);
 	assert.deepEqual(Object.keys(devuelta).sort(), Object.keys(HOJA).sort(), "la base no devuelve más que la constancia");
 	for (const c of ["conservar_hasta", "fecha_recordatorio", "registrada_en"]) assert.equal(JSON.stringify(cuerpo).includes(String(f[c])), false, c);
 });
@@ -403,4 +470,8 @@ test("la D1 del libro está solo en producción: nivel superior, y en ningún ot
 	const m = migraciones.d1_databases![0];
 	assert.deepEqual([m.binding, m.database_name, m.migrations_dir], [d1.binding, d1.database_name, d1.migrations_dir]);
 	assert.equal("name" in migraciones || "main" in migraciones, false, "la de migraciones no puede desplegar");
+	// La de prueba nombra otra base, y solo esa.
+	const { rawConfig: pruebas } = experimental_readRawConfig({ config: join(APP, "pruebas.wrangler.jsonc") });
+	assert.deepEqual(pruebas.d1_databases, [{ binding: "LIBRO", database_name: "libro-pruebas", migrations_dir: "migrations" }]);
+	assert.equal("name" in pruebas || "main" in pruebas, false, "la de prueba no puede desplegar");
 });

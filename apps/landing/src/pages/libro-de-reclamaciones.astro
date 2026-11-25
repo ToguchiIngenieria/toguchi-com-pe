@@ -375,9 +375,9 @@ const leyenda = "float-left mb-5 w-full border-b border-white/10 pb-3 text-sm fo
 			try {
 				const res = await fetch(form.action, { method: "POST", body: fd, headers: { Accept: "application/json" } });
 				const cuerpo = await res.json();
-				if (res.status === 400 && cuerpo.errores) {
+				if ((res.status === 400 || res.status === 429) && cuerpo.errores) {
 					mostrar(cuerpo.errores);
-					if (estado) estado.textContent = "El servidor no aceptó la hoja: revisa los campos marcados.";
+					if (estado) estado.textContent = res.status === 400 ? "El servidor no aceptó la hoja: revisa los campos marcados." : "";
 				} else if (res.ok && cuerpo.registrado === true) {
 					registrada(cuerpo);
 				} else {
