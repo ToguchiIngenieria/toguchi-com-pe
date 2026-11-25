@@ -33,16 +33,20 @@ export interface Base {
 	batch(s: Sentencia[]): Promise<unknown>;
 }
 
+/** Una orden de wrangler contra la base local de esa carpeta. Nunca la remota. */
+export function wranglerLocal(carpeta: string, ...args: string[]): string {
+	const bin = join(dirname(createRequire(import.meta.url).resolve("wrangler/package.json")), "bin", "wrangler.js");
+	return execFileSync(process.execPath, [bin, ...args, "--local", "-c", CONFIG, "--persist-to", carpeta], {
+		cwd: APP,
+		encoding: "utf8",
+		stdio: ["ignore", "pipe", "pipe"],
+	});
+}
+
 export async function abrirBase(): Promise<{ db: Base; wrangler: (...args: string[]) => string; cerrar: () => Promise<void> }> {
 	// Ruta corta: el archivo de la base lleva 64 caracteres y Windows corta en 260.
 	const carpeta = mkdtempSync(join(tmpdir(), "lr-"));
-	const bin = join(dirname(createRequire(import.meta.url).resolve("wrangler/package.json")), "bin", "wrangler.js");
-	const wrangler = (...args: string[]): string =>
-		execFileSync(process.execPath, [bin, ...args, "--local", "-c", CONFIG, "--persist-to", carpeta], {
-			cwd: APP,
-			encoding: "utf8",
-			stdio: ["ignore", "pipe", "pipe"],
-		});
+	const wrangler = (...args: string[]): string => wranglerLocal(carpeta, ...args);
 	wrangler("d1", "migrations", "apply", BASE);
 	const proxy = await getPlatformProxy<{ LIBRO: Base }>({ configPath: CONFIG, persist: { path: join(carpeta, "v3") } });
 	return {
