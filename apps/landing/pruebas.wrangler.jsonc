@@ -1,0 +1,11 @@
+// SOLO PARA LA BASE DE PRUEBA `libro-pruebas`, que Katsumi crea, usa y elimina. Es una
+// base aparte, con las mismas migraciones, y aplicarlas con esta configuracion no puede
+// llegar a la del libro. `d1 execute --remote` si busca por nombre: mirar el nombre.
+// No despliega nada: no tiene `name` ni `main`. Las ordenes remotas son de Katsumi.
+{
+	"$schema": "./node_modules/wrangler/config-schema.json",
+	"compatibility_date": "2026-07-31",
+	"d1_databases": [
+		{ "binding": "LIBRO", "database_name": "libro-pruebas", "migrations_dir": "migrations" }
+	]
+}

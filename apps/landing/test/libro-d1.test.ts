@@ -453,6 +453,23 @@ test("una hoja retenida no se elimina aunque haya vencido, y al quitar la marca 
 	assert.deepEqual(await vista(), []);
 });
 
+test("las vencidas que Katsumi decide a mano son las que nadie respondió ni retuvo, con los cuatro datos", async () => {
+	const [{ hoy, uno }] = await consulta("SELECT date('now', '-5 hours') AS hoy, date('now', '-5 hours', '-2 years', '-1 day') AS uno");
+	const vencida = () => registra({ registrada_en: `${uno}T17:00:00.000Z` });
+	const [sin, retenida, respondida] = [await vencida(), await vencida(), await vencida()];
+	await ejecuta("UPDATE hojas SET retenida_desde = ? WHERE numero = ?", hoy, retenida.numero);
+	await ejecuta("UPDATE hojas SET observaciones = 'Inventada', fecha_respuesta = ? WHERE numero = ?", uno, respondida.numero);
+	// La consulta del script de aviso, tal cual.
+	const POR_DECIDIR = "SELECT numero, tipo, fecha_registro, fecha_limite FROM hojas WHERE numero IN (SELECT numero FROM hojas_vencidas WHERE respondida = 0 AND retenida_desde IS NULL) ORDER BY fecha_registro, numero";
+	const filas = (await consulta(POR_DECIDIR)).filter((f) => [sin.numero, retenida.numero, respondida.numero].includes(f.numero));
+	assert.deepEqual(filas, [{ numero: sin.numero, tipo: "reclamo", fecha_registro: uno, fecha_limite: sin.fecha_limite }]);
+	// Retenerla la saca de la lista; borrarla a mano, también.
+	await ejecuta("UPDATE hojas SET retenida_desde = ? WHERE numero = ?", hoy, sin.numero);
+	assert.equal((await consulta(POR_DECIDIR)).some((f) => f.numero === sin.numero), false);
+	await ejecuta("UPDATE hojas SET retenida_desde = NULL WHERE numero = ?", sin.numero);
+	assert.deepEqual(await consulta("DELETE FROM hojas WHERE numero = ? RETURNING numero", sin.numero), [{ numero: sin.numero }]);
+});
+
 test("la marca de retención es una fecha, y no anterior a la hoja", async () => {
 	const f = await registra();
 	for (const malo of ["", "si", "now", "24/11/2026", "2026-11-31", "2026-11-25T15:00:00.000Z"]) {
