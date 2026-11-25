@@ -23,6 +23,10 @@
  * sin feriados daria una fecha limite falsa y nadie lo notaria; un error se ve.
  * Agregar el año siguiente es parte del mantenimiento anual: Jueves y Viernes
  * Santo cambian cada año y el resto puede cambiar por ley.
+ *
+ * COMPROMISO CON FECHA (Katsumi, 2026-11-24): los feriados de 2028 se cargan ANTES
+ * DEL 2027-12-13. Ese dia el plazo ya llega a enero de 2028, y sin la lista el
+ * servidor no puede registrar ninguna hoja.
  */
 import { fechaLima } from "./lima.ts";
 
@@ -70,6 +74,8 @@ export const FERIADOS: Readonly<Record<number, readonly Feriado[]>> = {
 };
 
 export const DIAS_HABILES_PLAZO = 15;
+/** Cuando avisar de que una hoja sigue sin respuesta (encargo, Fase 2, punto 4). */
+export const DIAS_HABILES_RECORDATORIO = 10;
 
 function aUTC(fecha: string): number {
 	const [a, m, d] = fecha.split("-").map(Number);

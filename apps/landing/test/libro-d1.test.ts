@@ -1,11 +1,8 @@
 /**
- * Pruebas del esquema de la D1 del libro, contra una D1 LOCAL Y DESECHABLE:
+ * Pruebas del esquema de la D1 del libro, contra una D1 local y desechable
+ * (`base-local.ts`):
  *
  *     node --test apps/landing/test/libro-d1.test.ts
- *
- * La base se crea en una carpeta temporal, con la misma orden de wrangler que la
- * remota (`d1 migrations apply`, sin `--remote`), y se consulta con la API que usa
- * el Worker. Al terminar se borra. Nada de aqui toca la base remota (R-49).
  *
  * TODOS LOS DATOS SON INVENTADOS y lo dicen en el nombre. Cada regla lleva su
  * mitad positiva y su mitad negativa (R-31), y la negativa comprueba el texto
@@ -13,61 +10,23 @@
  */
 import { after, before, test } from "node:test";
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
-import { createRequire } from "node:module";
-import { tmpdir } from "node:os";
-import { dirname, join } from "node:path";
-import { fileURLToPath } from "node:url";
-import { getPlatformProxy } from "wrangler";
+import { readFileSync } from "node:fs";
+import { join } from "node:path";
+import { APP, BASE, abrirBase, type Base, type Fila, type Sentencia, type Valor } from "./base-local.ts";
 import { FERIADOS, fechaLima, fechaLimite } from "../src/lib/plazo.ts";
 import { LIMITES, validarHoja } from "../src/lib/libro.ts";
 import { BIENES_OTROS, SECCIONES } from "@toguchi/shared";
 
-// Ruta corta: el archivo de la base lleva 64 caracteres y Windows corta en 260.
-const CARPETA = mkdtempSync(join(tmpdir(), "lr-"));
-const APP = fileURLToPath(new URL("..", import.meta.url));
-const CONFIG = join(APP, "libro.wrangler.jsonc");
-const BASE = "libro-reclamaciones";
-process.env.WRANGLER_SEND_METRICS = "false";
-process.env.CLOUDFLARE_CF_FETCH_ENABLED = "false";
-
-type Valor = string | number | null;
-type Fila = Record<string, Valor>;
-interface Sentencia {
-	bind(...v: Valor[]): Sentencia;
-	all<T = Fila>(): Promise<{ results: T[] }>;
-	run(): Promise<unknown>;
-}
-interface Base {
-	prepare(sql: string): Sentencia;
-	batch(s: Sentencia[]): Promise<unknown>;
-}
-
 let db: Base;
+let wrangler: (...args: string[]) => string;
 let cerrar: () => Promise<void> = async () => {};
 
-function wrangler(...args: string[]): string {
-	const bin = join(dirname(createRequire(import.meta.url).resolve("wrangler/package.json")), "bin", "wrangler.js");
-	return execFileSync(process.execPath, [bin, ...args, "--local", "-c", CONFIG, "--persist-to", CARPETA], {
-		cwd: APP,
-		encoding: "utf8",
-		stdio: ["ignore", "pipe", "pipe"],
-	});
-}
-
 before(async () => {
-	wrangler("d1", "migrations", "apply", BASE);
-	const proxy = await getPlatformProxy<{ LIBRO: Base }>({ configPath: CONFIG, persist: { path: join(CARPETA, "v3") } });
-	db = proxy.env.LIBRO;
-	cerrar = proxy.dispose;
+	({ db, wrangler, cerrar } = await abrirBase());
 });
 
-after(async () => {
-	await cerrar();
-	rmSync(CARPETA, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 });
-});
+after(() => cerrar());
 
 // ---------------------------------------------------------------- utilidades
 

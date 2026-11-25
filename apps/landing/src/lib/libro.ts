@@ -77,8 +77,17 @@ const RE_EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const RE_TELEFONO = /^\d{6,15}$/;
 const RE_MONTO = /^\d{1,9}(\.\d{1,2})?$/;
 
+/**
+ * El navegador cuenta cada salto de linea como un caracter y lo envia como dos
+ * (CRLF): sin volver a LF, un detalle que cabe alli no cabe aqui. Los caracteres de
+ * control se quitan porque no se ven, y SQLite deja de contar en el primer nulo.
+ */
 function texto(v: unknown): string {
-	return typeof v === "string" ? v.trim() : "";
+	if (typeof v !== "string") return "";
+	return v
+		.replace(/\r\n?/g, "\n")
+		.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/g, "")
+		.trim();
 }
 
 /** El monto normalizado (sin «S/», con punto decimal), o null si no es un importe. */
