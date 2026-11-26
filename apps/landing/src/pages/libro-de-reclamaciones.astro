@@ -17,11 +17,21 @@
  * @toguchi/shared, sin las secciones inactivas. Al navegador solo llegan los
  * identificadores de las activas (data-bienes): nada de una seccion cerrada
  * entra en el HTML ni en el JS publicados.
+ *
+ * Turnstile (lib/verificacion.ts): el script de Cloudflare se carga SOLO en esta
+ * pagina, y el reto se pide al pulsar «Enviar hoja». Sin token no se registra nada:
+ * sin JavaScript, el <noscript> lo dice; si el script no carga, el aviso de arriba.
  */
 import BaseLayout from "../layouts/BaseLayout.astro";
 import { PROVEEDOR, RUTAS_LEGALES, opcionesLibro } from "@toguchi/shared";
 import { LIMITES, VALOR_DECLARACION } from "../lib/libro.ts";
 import { NOTAS } from "../lib/notas.ts";
+import { ACCION, claveDelSitio, textos } from "../lib/verificacion.ts";
+
+// En local, una clave de prueba por PUBLIC_TURNSTILE_SITE_KEY. Sin clave valida, la
+// compilacion se detiene aqui.
+const claveSitio = claveDelSitio(import.meta.env.PUBLIC_TURNSTILE_SITE_KEY);
+const verificacion = textos(PROVEEDOR.correo);
 
 const grupos = opcionesLibro();
 const idsValidos = grupos.flatMap((g) => g.bienes.map((b) => b.id));
@@ -78,6 +88,14 @@ const leyenda = "float-left mb-5 w-full border-b border-white/10 pb-3 text-sm fo
 			data-bienes={JSON.stringify(idsValidos)}
 			class="mt-10 space-y-6"
 		>
+			<p id="lr-sin-script" role="alert" tabindex="-1" class="rounded-lg border border-red-300/40 bg-darker p-4 text-[15px] leading-relaxed text-red-300 focus:outline-none print:hidden" hidden>
+				{verificacion.sinScript}
+			</p>
+			{/* Arriba, como el aviso: sin JavaScript no hay token, y es mejor saberlo antes de escribir la hoja. */}
+			<noscript>
+				<p class="rounded-lg border border-red-300/40 bg-darker p-4 text-[15px] leading-relaxed text-red-300">{verificacion.noscript}</p>
+			</noscript>
+
 			<div class={bloque}>
 				<div class="flex flex-col gap-4 border-b border-white/10 pb-4 sm:flex-row sm:items-start sm:justify-between">
 					<div>
@@ -241,6 +259,11 @@ const leyenda = "float-left mb-5 w-full border-b border-white/10 pb-3 text-sm fo
 			{/* Honeypot: el mismo nombre que en el formulario de leads. */}
 			<input type="text" name="website" tabindex="-1" autocomplete="off" class="hidden" aria-hidden="true" />
 
+			{/* Turnstile, modo Managed con «interaction-only»: vacío salvo que Cloudflare pida
+			    marcar la casilla. Va aquí para quedar entre la declaración y el botón. */}
+			<div id="lr-turnstile" tabindex="-1" data-sitekey={claveSitio} data-accion={ACCION} data-falta-un-paso={verificacion.faltaUnPaso} class="focus:outline-none print:hidden"></div>
+			<p id="err-verificacion" data-error="verificacion" data-rechazo={verificacion.rechazo} role="alert" class={error} hidden></p>
+
 			<p id="err-formulario" data-error="formulario" class={error} hidden></p>
 			<p id="lr-fallo" role="alert" class={error} hidden>
 				No pudimos confirmar que tu hoja quedó registrada. Inténtalo de nuevo y, si vuelve a fallar, escríbenos a
@@ -251,12 +274,6 @@ const leyenda = "float-left mb-5 w-full border-b border-white/10 pb-3 text-sm fo
 				<button type="submit" class="rounded-md bg-primary px-6 py-3 text-base font-semibold text-darker transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-darker disabled:opacity-60">Enviar hoja</button>
 				<p id="lr-estado" role="status" aria-live="polite" class="text-[15px] text-silver"></p>
 			</div>
-
-			<noscript>
-				<p class="text-[15px] text-silver">
-					Sin JavaScript el formulario se envía igual, y la constancia se abre en una página nueva.
-				</p>
-			</noscript>
 		</form>
 
 		<div id="lr-notas" class="mt-10 space-y-2 border-t border-white/10 pt-6 text-sm leading-relaxed text-silver">
@@ -270,6 +287,24 @@ const leyenda = "float-left mb-5 w-full border-b border-white/10 pb-3 text-sm fo
 <script>
 	import { validarHoja, type Errores } from "../lib/libro.ts";
 	import { fechaLima, horaLima } from "../lib/lima.ts";
+	import { CAMPO_TOKEN, SCRIPT } from "../lib/verificacion.ts";
+
+	/** Lo que se usa de Turnstile (render explícito). */
+	interface Turnstile {
+		render(el: HTMLElement, opciones: Record<string, unknown>): string | null | undefined;
+		execute(widget: string): void;
+		reset(widget: string): void;
+	}
+	interface ConTurnstile {
+		turnstile?: Turnstile;
+		lrTurnstileListo?: () => void;
+	}
+	const w = window as unknown as ConTurnstile;
+
+	/** Lo que se espera al script antes de avisar arriba de que no cargó. */
+	const ESPERA_SCRIPT_MS = 10_000;
+	/** Lo que se espera un token mientras Cloudflare no pida marcar la casilla. */
+	const ESPERA_TOKEN_MS = 30_000;
 
 	const form = document.getElementById("libro") as HTMLFormElement | null;
 
@@ -356,6 +391,88 @@ const leyenda = "float-left mb-5 w-full border-b border-white/10 pb-3 text-sm fo
 
 		document.getElementById("lr-imprimir")?.addEventListener("click", () => window.print());
 
+		// ------------------------------------------------------------ Turnstile
+		// El widget se pinta al cargar, pero el reto se pide al enviar (`execution:
+		// execute`): el token dura 300 s, y llenar la hoja tarda más.
+		const hueco = document.getElementById("lr-turnstile");
+		const sinScript = document.getElementById("lr-sin-script");
+		const rechazo = document.getElementById("err-verificacion")?.dataset.rechazo ?? "";
+		let widget: string | undefined;
+		let pendiente: { ok: (token: string) => void; falla: () => void; reloj: number } | null = null;
+
+		const avisarSinScript = () => {
+			if (widget === undefined && sinScript) sinScript.hidden = false;
+		};
+
+		/** Cierra el intento en curso, con su token o sin él. */
+		const terminar = (token: string | null) => {
+			const p = pendiente;
+			pendiente = null;
+			if (!p) return;
+			clearTimeout(p.reloj);
+			if (token) p.ok(token);
+			else p.falla();
+		};
+
+		w.lrTurnstileListo = () => {
+			if (!hueco || !w.turnstile) return avisarSinScript();
+			try {
+				widget =
+					w.turnstile.render(hueco, {
+						sitekey: hueco.dataset.sitekey,
+						action: hueco.dataset.accion,
+						language: "es",
+						appearance: "interaction-only",
+						execution: "execute",
+						// Cada pulsación de «Enviar hoja» es un intento: un fallo se dice en el acto.
+						retry: "never",
+						// El token va en el envío a mano, cuando llega.
+						"response-field": false,
+						callback: (token: string) => terminar(token),
+						"error-callback": () => {
+							terminar(null);
+							return true;
+						},
+						"timeout-callback": () => terminar(null),
+						"before-interactive-callback": () => {
+							// Una persona marcando la casilla no tiene prisa.
+							if (pendiente) clearTimeout(pendiente.reloj);
+							if (estado) estado.textContent = hueco.dataset.faltaUnPaso ?? "";
+							// El botón está desactivado y el foco se habría perdido: queda en el
+							// hueco del widget, y el siguiente Tab es la casilla.
+							hueco.focus();
+						},
+						"unsupported-callback": () => {
+							widget = undefined;
+							avisarSinScript();
+						},
+					}) ?? undefined;
+			} catch {
+				widget = undefined;
+			}
+			if (widget === undefined) avisarSinScript();
+			else if (sinScript) sinScript.hidden = true;
+		};
+
+		const script = document.createElement("script");
+		script.src = `${SCRIPT}?render=explicit&onload=lrTurnstileListo`;
+		script.async = true;
+		script.addEventListener("error", avisarSinScript);
+		document.head.append(script);
+		setTimeout(avisarSinScript, ESPERA_SCRIPT_MS);
+
+		const pedirToken = () =>
+			new Promise<string>((ok, falla) => {
+				const t = w.turnstile;
+				if (!t || widget === undefined) return falla();
+				pendiente = { ok, falla, reloj: window.setTimeout(() => terminar(null), ESPERA_TOKEN_MS) };
+				try {
+					t.execute(widget);
+				} catch {
+					terminar(null);
+				}
+			});
+
 		form.addEventListener("submit", async (ev) => {
 			ev.preventDefault();
 			limpiar();
@@ -370,14 +487,37 @@ const leyenda = "float-left mb-5 w-full border-b border-white/10 pb-3 text-sm fo
 				return;
 			}
 
+			// Sin el script no hay token, y sin token el servidor no registra nada.
+			if (widget === undefined || !w.turnstile) {
+				if (estado) estado.textContent = "";
+				if (sinScript) {
+					sinScript.hidden = false;
+					sinScript.focus();
+				}
+				return;
+			}
+
 			if (boton) boton.disabled = true;
 			if (estado) estado.textContent = "Enviando…";
 			try {
+				let token: string;
+				try {
+					token = await pedirToken();
+				} catch {
+					mostrar({ verificacion: rechazo });
+					if (estado) estado.textContent = "";
+					return;
+				}
+				if (estado) estado.textContent = "Enviando…";
+				fd.set(CAMPO_TOKEN, token);
 				const res = await fetch(form.action, { method: "POST", body: fd, headers: { Accept: "application/json" } });
 				const cuerpo = await res.json();
 				if ((res.status === 400 || res.status === 429) && cuerpo.errores) {
 					mostrar(cuerpo.errores);
 					if (estado) estado.textContent = res.status === 400 ? "El servidor no aceptó la hoja: revisa los campos marcados." : "";
+				} else if ((res.status === 403 || res.status === 503) && cuerpo.errores?.verificacion) {
+					mostrar(cuerpo.errores);
+					if (estado) estado.textContent = "";
 				} else if (res.ok && cuerpo.registrado === true) {
 					registrada(cuerpo);
 				} else {
@@ -387,6 +527,12 @@ const leyenda = "float-left mb-5 w-full border-b border-white/10 pb-3 text-sm fo
 				noConfirmado();
 			} finally {
 				if (boton) boton.disabled = false;
+				// Cada token sirve una vez: el siguiente intento pide otro.
+				try {
+					if (widget !== undefined) w.turnstile?.reset(widget);
+				} catch {
+					/* sin widget que reiniciar */
+				}
 			}
 		});
 	}

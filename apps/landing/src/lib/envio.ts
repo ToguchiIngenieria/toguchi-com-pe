@@ -11,17 +11,27 @@
  * - El honeypot `website` es el del formulario de leads: si viene lleno se responde
  *   como si nada, con `registrado: false`, para no enseñarle al bot que fue detectado.
  *   La pagina muestra eso como lo que es: no se registro.
+ * - LA VERIFICACION VA ANTES QUE LOS CAMPOS (lib/turnstile.ts). Asi la comprobacion
+ *   despues de publicar no puede registrar una hoja: un envio con campos invalidos y sin
+ *   token tiene que dar el rechazo de la verificacion, y si diera el de los campos, ni
+ *   asi se guardaria nada. Y un secreto que falta da 503 y no 403: se ve desde fuera.
  */
 import { PROVEEDOR, bienesActivos } from "@toguchi/shared";
 import { hojaHTML, paginaConstancia, paginaRechazo } from "./constancia.ts";
 import { validarHoja, type Errores } from "./libro.ts";
 import { LIMITE_POR_CONEXION, registrarHoja, type BaseLibro } from "./registro.ts";
+import type { Veredicto } from "./turnstile.ts";
+import { CAMPO_TOKEN, textos } from "./verificacion.ts";
 
 export interface Contexto {
 	readonly db: BaseLibro | undefined;
 	readonly ahora: Date;
 	readonly ip: string | null;
+	/** Valida el token de Turnstile. Sin ella no pasa ningun envio. */
+	readonly verificar: ((token: string) => Promise<Veredicto>) | undefined;
 }
+
+const NO_VERIFICADO: Errores = { verificacion: textos(PROVEEDOR.correo).rechazo };
 
 const NO_SE_REGISTRO: Errores = {
 	formulario: `No pudimos registrar tu hoja. Inténtalo de nuevo y, si vuelve a fallar, escríbenos a ${PROVEEDOR.correo}.`,
@@ -36,7 +46,7 @@ function quierePagina(request: Request): boolean {
 	return (request.headers.get("accept") ?? "").includes("text/html");
 }
 
-export async function recibirEnvio(request: Request, { db, ahora, ip }: Contexto): Promise<Response> {
+export async function recibirEnvio(request: Request, { db, ahora, ip, verificar }: Contexto): Promise<Response> {
 	const html = quierePagina(request);
 	const responder = (status: number, cuerpo: Record<string, unknown>, pagina: string) =>
 		new Response(html ? pagina : JSON.stringify(cuerpo), {
@@ -57,6 +67,17 @@ export async function recibirEnvio(request: Request, { db, ahora, ip }: Contexto
 
 	if (String(datos.get("website") || "").length > 0) {
 		return responder(200, { ok: true, registrado: false }, paginaRechazo(NO_SE_REGISTRO));
+	}
+
+	const token = datos.get(CAMPO_TOKEN);
+	const veredicto: Veredicto = verificar
+		? await verificar(typeof token === "string" ? token : "")
+		: { ok: false, motivo: "sin-configurar", detalle: "sin verificador" };
+	if (!veredicto.ok) {
+		const roto = veredicto.motivo === "sin-configurar" || veredicto.motivo === "no-responde";
+		// El detalle nombra la regla o el codigo de Cloudflare: nunca el token ni el secreto.
+		if (roto) console.error(`Libro de Reclamaciones: la verificacion no se pudo hacer (${veredicto.motivo}):`, veredicto.detalle);
+		return responder(roto ? 503 : 403, { ok: false, motivo: veredicto.motivo, errores: NO_VERIFICADO }, paginaRechazo(NO_VERIFICADO));
 	}
 
 	const entrada: Record<string, string> = {};

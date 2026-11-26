@@ -14,9 +14,11 @@ import { experimental_readRawConfig } from "wrangler";
 import { APP, BASE, abrirBase, type Base, type Fila, type Valor } from "./base-local.ts";
 import { PROVEEDOR, bienesActivos, SECCIONES } from "@toguchi/shared";
 import { escapar, hojaHTML, soles } from "../src/lib/constancia.ts";
-import { recibirEnvio } from "../src/lib/envio.ts";
+import { recibirEnvio, type Contexto } from "../src/lib/envio.ts";
 import { LIMITES, validarHoja } from "../src/lib/libro.ts";
 import { NOTAS } from "../src/lib/notas.ts";
+import { verificarTurnstile, type Motivo } from "../src/lib/turnstile.ts";
+import { ACCION, CAMPO_TOKEN, textos } from "../src/lib/verificacion.ts";
 import { fechaLimite } from "../src/lib/plazo.ts";
 import { LIMITE_POR_CONEXION, centimos, ipCanonica, registrarHoja, type BaseLibro, type HojaRegistrada } from "../src/lib/registro.ts";
 
@@ -53,6 +55,9 @@ const CAMPOS: Record<string, string> = {
 	website: "",
 };
 
+/** La verificación de Turnstile que pasa: estas pruebas son del registro. Las de la verificación, abajo. */
+const PASA: Contexto["verificar"] = async () => ({ ok: true });
+
 /** Una IP distinta en cada envío, del rango reservado para pruebas: el límite es por conexión. */
 let vistas = 0;
 const otraIp = () => `198.18.${Math.floor(++vistas / 250)}.${vistas % 250}`;
@@ -71,15 +76,16 @@ interface Cuerpo {
 	fechaLimite?: string;
 	constancia?: string;
 	errores?: Record<string, string>;
+	motivo?: string;
 }
 
-async function enviar(cambios: Record<string, string> = {}, ctx: { db?: BaseLibro; ahora?: Date; ip?: string | null } = {}) {
-	const r = await recibirEnvio(peticion(cambios), { db, ahora: AHORA, ip: otraIp(), ...ctx });
+async function enviar(cambios: Record<string, string> = {}, ctx: Partial<Contexto> = {}) {
+	const r = await recibirEnvio(peticion(cambios), { db, ahora: AHORA, ip: otraIp(), verificar: PASA, ...ctx });
 	return { status: r.status, cabeceras: r.headers, cuerpo: (await r.json()) as Cuerpo };
 }
 
-async function enviarSinJs(cambios: Record<string, string> = {}) {
-	const r = await recibirEnvio(peticion(cambios, HTML), { db, ahora: AHORA, ip: otraIp() });
+async function enviarSinJs(cambios: Record<string, string> = {}, ctx: Partial<Contexto> = {}) {
+	const r = await recibirEnvio(peticion(cambios, HTML), { db, ahora: AHORA, ip: otraIp(), verificar: PASA, ...ctx });
 	return { status: r.status, cabeceras: r.headers, texto: await r.text() };
 }
 
@@ -229,7 +235,7 @@ test("una hoja inválida no se guarda ni consume número, y dice qué campo fall
 		assert.equal(r.cuerpo.ok, false);
 		assert.deepEqual(Object.keys(r.cuerpo.errores ?? {}), [campo]);
 	}
-	const sinForma = await recibirEnvio(new Request("http://localhost/api/libro", { method: "POST", body: "{}", headers: { "Content-Type": "application/json" } }), { db, ahora: AHORA, ip: null });
+	const sinForma = await recibirEnvio(new Request("http://localhost/api/libro", { method: "POST", body: "{}", headers: { "Content-Type": "application/json" } }), { db, ahora: AHORA, ip: null, verificar: PASA });
 	assert.equal(sinForma.status, 400);
 	assert.deepEqual(((await sinForma.json()) as Cuerpo).errores, { formulario: "No se pudo leer el formulario." });
 	assert.deepEqual(await estado(), antes);
@@ -284,6 +290,75 @@ test("sin los feriados de 2028, desde el 2027-12-13 la hoja no entra, y lo dice;
 	assert.deepEqual(await estado(), antes);
 });
 
+// ---------------------------------------------------------------- la verificacion (Turnstile)
+
+const RECHAZO = textos(PROVEEDOR.correo).rechazo;
+const NO_PASA = (motivo: Motivo): Contexto["verificar"] => async () => ({ ok: false, motivo, detalle: `inventado: ${motivo}` });
+
+test("sin verificación no se registra nada, y se mira antes que los campos", async () => {
+	const antes = await estado();
+	for (const cambios of [{}, { nombre: "", declaracion: "" }]) {
+		const r = await enviar(cambios, { verificar: NO_PASA("sin-token") });
+		assert.equal(r.status, 403, "el rechazo de la verificación, no el de los campos");
+		assert.deepEqual(r.cuerpo, { ok: false, motivo: "sin-token", errores: { verificacion: RECHAZO } });
+	}
+	const sinJs = await enviarSinJs({}, { verificar: NO_PASA("sin-token") });
+	assert.equal(sinJs.status, 403);
+	assert.match(sinJs.texto, /La hoja no se registró/);
+	assert.ok(sinJs.texto.includes(escapar(RECHAZO)));
+	assert.deepEqual(await estado(), antes);
+	// La mitad positiva: con la verificación que pasa, la misma hoja entra.
+	assert.equal((await enviar({})).status, 200);
+});
+
+test("un token rechazado da 403; si Cloudflare no responde o falta el secreto, 503 y queda en la consola", async () => {
+	const antes = await estado();
+	for (const [motivo, status, consola] of [["rechazado", 403, false], ["no-responde", 503, true], ["sin-configurar", 503, true]] as const) {
+		const { r, escrito } = await conConsola(() => enviar({}, { verificar: NO_PASA(motivo) }));
+		assert.equal(r.status, status, motivo);
+		assert.equal(r.cuerpo.motivo, motivo);
+		assert.deepEqual(r.cuerpo.errores, { verificacion: RECHAZO });
+		assert.equal(escrito, consola ? `Libro de Reclamaciones: la verificacion no se pudo hacer (${motivo}): inventado: ${motivo}` : "", motivo);
+		for (const dato of DEL_RECLAMANTE) assert.equal(escrito.includes(dato), false, dato);
+	}
+	// Sin verificador no pasa nada: es un error de configuración, y se ve.
+	const { r, escrito } = await conConsola(() => enviar({}, { verificar: undefined }));
+	assert.deepEqual([r.status, r.cuerpo.motivo], [503, "sin-configurar"]);
+	assert.match(escrito, /sin verificador/);
+	assert.deepEqual(await estado(), antes);
+});
+
+test("al verificador le llega el token del formulario, y el honeypot va antes y no pregunta", async () => {
+	const vistos: string[] = [];
+	const anota: Contexto["verificar"] = async (t) => (vistos.push(t), { ok: true });
+	await enviar({ [CAMPO_TOKEN]: "TOKEN.INVENTADO" }, { verificar: anota });
+	await enviar({}, { verificar: anota });
+	await enviar({ website: "http://ejemplo.invalid", [CAMPO_TOKEN]: "OTRO.INVENTADO" }, { verificar: anota });
+	assert.deepEqual(vistos, ["TOKEN.INVENTADO", ""]);
+});
+
+test("con la verificación de verdad y Cloudflare simulado, entra lo que Cloudflare valida y nada más", async () => {
+	const con = (respuesta: object): Contexto["verificar"] => (t) =>
+		verificarTurnstile(t, { secreto: "0xSECRETO-INVENTADO", host: "toguchi.com.pe", fetch: (async () => Response.json(respuesta)) as typeof fetch, pausaMs: 0 });
+	const token = { [CAMPO_TOKEN]: "TOKEN.INVENTADO" };
+	const antes = await estado();
+	for (const malo of [
+		{ success: false, "error-codes": ["invalid-input-response"] },
+		{ success: false, "error-codes": ["timeout-or-duplicate"] },
+		{ success: true, hostname: "otro.example", action: ACCION },
+		{ success: true, hostname: "toguchi.com.pe", action: "otra" },
+	]) {
+		const r = await enviar(token, { verificar: con(malo) });
+		assert.deepEqual([r.status, r.cuerpo.motivo], [403, "rechazado"], JSON.stringify(malo));
+	}
+	assert.deepEqual(await estado(), antes);
+	const bueno = await enviar(token, { verificar: con({ success: true, hostname: "www.toguchi.com.pe", action: ACCION }) });
+	assert.deepEqual([bueno.status, bueno.cuerpo.registrado], [200, true]);
+	const guardada = await fila(bueno.cuerpo.numero);
+	assert.ok(guardada);
+	assert.equal(JSON.stringify(guardada).includes("TOKEN.INVENTADO"), false, "el token no se guarda");
+});
+
 // ---------------------------------------------------------------- el limite por conexion
 
 const { hojas: TOPE, horas: HORAS } = LIMITE_POR_CONEXION;
@@ -336,7 +411,7 @@ test("un envío inválido no gasta el límite, y sin JavaScript el 429 es una p�
 	const ip = "192.0.2.70";
 	for (let i = 0; i < 8; i++) assert.equal((await enviar({ nombre: "" }, { ip })).status, 400);
 	assert.equal((await aLaVez(5, () => ip)).entran, 5);
-	const r = await recibirEnvio(peticion({}, HTML), { db, ahora: AHORA, ip });
+	const r = await recibirEnvio(peticion({}, HTML), { db, ahora: AHORA, ip, verificar: PASA });
 	assert.equal(r.status, 429);
 	assert.match(await r.text(), /La hoja no se registró[\s\S]*Ya registramos varias hojas/);
 });
