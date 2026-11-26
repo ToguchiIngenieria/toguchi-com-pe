@@ -34,6 +34,11 @@
  * Conservacion del libro (2.2): la excepcion del procedimiento pendiente es texto de
  * Katsumi del 2026-11-24. La sostiene la base: migracion 0002, `retenida_desde`.
  *
+ * Turnstile (2.2 y apartado 3): las tres propuestas de la seccion 11 de
+ * INFORME_TURNSTILE_2026-11-25.md, aprobadas tal cual por Katsumi el 2026-11-25. Lo
+ * que se atribuye a Cloudflare sale de su anexo de privacidad de Turnstile («Last
+ * updated: June 18, 2025») y de su documentacion, leidos ese dia.
+ *
  * Inscripciones en el RNPDP: nombres y codigos comprobados contra las cuatro
  * constancias, en la carpeta RNPDP del mismo encargo.
  *
@@ -127,7 +132,7 @@ const BANCOS = {
 			<li>
 				<strong>Para qué.</strong> Para registrar tu reclamo o queja, responderte dentro del plazo legal y conservar la constancia
 				que exige la normativa de protección al consumidor; y, si el INDECOPI lo solicita, remitírsela, y para limitar los envíos
-				repetidos desde una misma conexión.
+				repetidos desde una misma conexión y detener los envíos automáticos.
 			</li>
 			<li>
 				<strong>Base legal.</strong> El cumplimiento de una obligación legal: el Código de Protección y Defensa del Consumidor
@@ -142,6 +147,15 @@ const BANCOS = {
 				solo para el Libro de Reclamaciones, lo que supone una transferencia internacional de datos. Te respondemos por correo
 				desde <a href={`mailto:${PROVEEDOR.correo}`}>{PROVEEDOR.correo}</a>, un servicio de correo de Google LLC, o por carta a
 				tu domicilio.
+			</li>
+			<li>
+				<strong>Verificación contra envíos automáticos.</strong> Para que el libro no se llene de hojas falsas, esta página usa
+				Cloudflare Turnstile, un servicio de Cloudflare, Inc. Al abrir la página y al enviar la hoja, Turnstile analiza señales
+				técnicas de tu navegador y de tu conexión —como tu dirección IP y el navegador que usas— para distinguir a las personas
+				de los programas automáticos. Según Cloudflare, no lee lo que escribes en la hoja. Cloudflare lo hace por encargo
+				nuestro y, según su política, usa además esas señales, por su cuenta, para mejorar su detección de programas
+				automáticos: lo explica en su <a href="https://www.cloudflare.com/turnstile-privacy-policy/">anexo de privacidad de
+				Turnstile</a> (en inglés). Supone una transferencia internacional de datos (apartado 4).
 			</li>
 			<li>
 				<strong>Avisos internos.</strong> Cuando llega una hoja, TOGUCHI recibe un aviso con su número, si es reclamo o queja,
@@ -247,7 +261,8 @@ const BANCOS = {
 		</p>
 		<p>
 			Cloudflare, Inc., que también aloja el sitio, procesa tu dirección IP y los datos técnicos de la conexión para entregarte
-			las páginas y protegerlas de ataques. Todo esto supone una transferencia internacional de datos (apartado 4).
+			las páginas y protegerlas de ataques. Todo esto supone una transferencia internacional de datos (apartado 4). En la
+			página del Libro de Reclamaciones se carga además la verificación contra envíos automáticos del apartado 2.2.
 		</p>
 
 		<h2 id="transferencias">4. Transferencias internacionales</h2>
