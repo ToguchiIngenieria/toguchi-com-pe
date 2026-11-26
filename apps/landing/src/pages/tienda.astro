@@ -1,0 +1,232 @@
+---
+/**
+ * /tienda — Tienda TOGUCHI: stand NFC de reseñas y tarjeta de presentación NFC.
+ *
+ * Rehecha desde el diseño `diseno_tienda_Main.dc.html` con los componentes y
+ * estilos de la landing. Vende por WhatsApp: sin carrito, pago ni formularios.
+ * Productos, precios y mensajes: src/lib/tienda.ts (ids y nombres del registro
+ * de @toguchi/shared). El pie (BaseLayout -> Footer) lleva PieLegal y los datos
+ * del proveedor de @toguchi/shared; aqui no se escribe ninguno a mano.
+ *
+ * Pago del 100 % antes de iniciar en toda la pagina (el diseño decia «pagas ese
+ * dia» y se corrigio). Hasta que Katsumi deje las fotos, quedan los marcadores
+ * visibles y la pagina no se publica: el enlace de la portada depende de
+ * `seccionActiva("tienda")`.
+ */
+import BaseLayout from "../layouts/BaseLayout.astro";
+import AvisoLibro from "@toguchi/shared/AvisoLibro.astro";
+import { PAGO, PLAZO, PRODUCTOS, STAND } from "../lib/tienda.ts";
+import { RUTA_TIENDA } from "../lib/navegacion.ts";
+
+const pasos = [
+	{
+		t: "Nos escribes por WhatsApp y pagas",
+		d: `Nos envías tu logo y el nombre de tu negocio en Google. ${PAGO} la fabricación.`,
+	},
+	{ t: "Fabricamos tu pieza", d: "La imprimimos en 3D con tu marca y programamos el chip y el QR." },
+	{
+		t: "La instalamos y la probamos",
+		d: `En ${PLAZO} queda en tu mostrador, con una prueba de escaneo hecha frente a ti.`,
+	},
+];
+
+const cubre = [
+	{ t: "Enlace siempre activo", d: "Si cambias de local o de ficha de Google, lo redirigimos sin fabricar otra pieza." },
+	{ t: "Conteo de escaneos", d: "Sabes cuántas personas tocaron o escanearon el stand." },
+	{ t: "Reporte mensual", d: "Un resumen de uso cada mes, directo a tu WhatsApp o correo." },
+];
+
+const preguntas = [
+	{
+		q: "¿Mi cliente necesita instalar una aplicación?",
+		a: "No. En teléfonos con NFC basta acercarlo al stand. En los demás, se escanea el código QR con la cámara.",
+	},
+	{
+		q: "¿Cuándo pago?",
+		a: `Antes de iniciar: pagas el 100 % del precio y recién entonces fabricamos tu pieza. El plazo de ${PLAZO} se cuenta desde que recibimos el pago. Medios de pago: [COMPLETAR medios de pago].`,
+	},
+	{
+		q: "¿Garantizan una cantidad de reseñas?",
+		a: "No. El stand le quita pasos a tu cliente; cuántas reseñas llegan depende de que tu equipo lo ofrezca al atender.",
+	},
+	{
+		q: "¿Puedo cancelar el plan mensual?",
+		a: "Sí, no hay permanencia. Avisas por escrito antes del siguiente cobro.",
+	},
+	{
+		q: "¿Qué garantía tiene?",
+		a: "30 días por defectos de fabricación y por el funcionamiento del chip NFC en teléfonos compatibles.",
+	},
+	{
+		q: "¿Atienden fuera de Lima?",
+		a: "Sí. Enviamos a Lima y a provincia. A provincia lo enviamos por Shalom, con costo de envío aparte: [COMPLETAR costo de envío a provincia].",
+	},
+	{
+		q: "¿Emiten comprobante?",
+		a: "Sí, boleta o factura electrónica a nombre de tu negocio.",
+	},
+];
+---
+
+<BaseLayout
+	title="Tienda TOGUCHI: stand y tarjeta NFC | TOGUCHI Ingeniería & Servicios"
+	description="Stand NFC de reseñas para Google y tarjeta de presentación NFC, hechos con tu marca. Pedidos por WhatsApp."
+	ruta={RUTA_TIENDA}
+>
+	{/* Hero */}
+	<section class="relative overflow-hidden">
+		<div class="mx-auto grid max-w-6xl items-center gap-12 px-4 pt-32 pb-20 sm:px-6 lg:grid-cols-2">
+			<div class="flex flex-col gap-6">
+				<p class="text-sm font-semibold uppercase tracking-[0.2em] text-primary">TOGUCHI Review</p>
+				<h1 class="text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl lg:text-6xl">
+					Más reseñas en Google, con solo acercar el teléfono.
+				</h1>
+				<p class="max-w-xl text-lg text-silver">
+					Un stand con NFC y código QR para tu mostrador, fabricado con tu logo en relieve. Tu cliente lo toca con el
+					teléfono y llega directo a dejar su reseña.
+				</p>
+				<div class="flex flex-wrap items-center gap-4">
+					<a
+						href={STAND.whatsapp}
+						target="_blank"
+						rel="noopener"
+						class="rounded-md bg-primary px-6 py-3 text-base font-semibold text-darker transition-opacity hover:opacity-90"
+					>Pedir mi stand por WhatsApp</a>
+					<p class="text-sm text-silver">Instalación S/79 · Plan S/29.90 al mes · Sin permanencia</p>
+				</div>
+			</div>
+			<div class="relative flex min-h-72 items-center justify-center overflow-hidden rounded-2xl border-2 border-dashed border-white/25 p-8 sm:min-h-96">
+				<svg class="pointer-events-none absolute -right-16 -bottom-16 h-72 w-72 text-primary/15" viewBox="0 0 400 400" aria-hidden="true">
+					<polygon points="100,40 160,75 160,145 100,180 40,145 40,75" fill="currentColor"></polygon>
+					<polygon points="230,115 290,150 290,220 230,255 170,220 170,150" fill="currentColor"></polygon>
+					<polygon points="100,190 160,225 160,295 100,330 40,295 40,225" fill="currentColor"></polygon>
+				</svg>
+				<p class="relative max-w-xs text-center font-medium text-silver">
+					[FOTO REAL DEL STAND EN UN MOSTRADOR, CON UN TELÉFONO ACERCÁNDOSE]
+				</p>
+			</div>
+		</div>
+	</section>
+
+	{/* Productos */}
+	<section id="productos" class="scroll-mt-20 bg-dark">
+		<div class="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+			<p class="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-primary">Productos</p>
+			<h2 class="text-3xl font-bold tracking-tight sm:text-4xl">Dos productos, hechos con tu marca</h2>
+			<div class="mt-12 grid gap-6 md:grid-cols-2">
+				{PRODUCTOS.map((p) => (
+					<article id={p.id} class="flex flex-col gap-5 rounded-2xl border border-white/10 bg-darker p-6 sm:p-8">
+						<div class="flex h-56 items-center justify-center rounded-xl border-2 border-dashed border-white/25 p-4">
+							<p class="text-center text-sm font-medium text-silver">{p.marcadorFoto}</p>
+						</div>
+						<h3 class="text-2xl font-bold">{p.nombre}</h3>
+						<p class="text-silver">{p.paraQuien}</p>
+						<ul class="list-disc space-y-2 pl-5 text-white/90">
+							{p.puntos.map((x) => <li>{x}</li>)}
+						</ul>
+						<div class="mt-auto flex flex-wrap items-baseline gap-3">
+							<p class="text-4xl font-extrabold">{p.precio}</p>
+							<p class="text-silver">{p.precioDetalle}</p>
+						</div>
+						<a
+							href={p.whatsapp}
+							target="_blank"
+							rel="noopener"
+							data-producto={p.id}
+							class="rounded-md bg-primary px-6 py-3 text-center text-base font-semibold text-darker transition-opacity hover:opacity-90"
+						>{p.boton}</a>
+					</article>
+				))}
+			</div>
+		</div>
+	</section>
+
+	{/* Cómo funciona */}
+	<section id="como-funciona" class="scroll-mt-20 bg-darker">
+		<div class="mx-auto max-w-6xl px-4 py-20 sm:px-6">
+			<p class="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-primary">Cómo funciona</p>
+			<h2 class="max-w-3xl text-3xl font-bold tracking-tight sm:text-4xl">
+				De tu pedido a tu mostrador en {PLAZO}
+			</h2>
+			<ol class="mt-12 grid gap-8 md:grid-cols-3">
+				{pasos.map((s, i) => (
+					<li class="flex flex-col gap-3 border-t-2 border-primary pt-5">
+						<p class="text-4xl font-extrabold leading-none text-primary">{i + 1}</p>
+						<h3 class="text-xl font-semibold">{s.t}</h3>
+						<p class="text-silver">{s.d}</p>
+					</li>
+				))}
+			</ol>
+		</div>
+	</section>
+
+	{/* Qué cubre el plan */}
+	<section id="plan" class="scroll-mt-20 bg-dark">
+		<div class="mx-auto grid max-w-6xl items-start gap-12 px-4 py-20 sm:px-6 lg:grid-cols-2">
+			<div class="flex flex-col gap-4">
+				<p class="text-sm font-semibold uppercase tracking-[0.2em] text-primary">Qué cubre el plan</p>
+				<h2 class="text-3xl font-bold tracking-tight sm:text-4xl">Qué cubre el plan de S/29.90 al mes</h2>
+				<p class="max-w-md text-lg text-silver">
+					El stand es tuyo desde el primer día. El plan mantiene el enlace funcionando y te dice cuánto se usa. Lo cancelas
+					cuando quieras.
+				</p>
+				<p class="max-w-md text-silver">
+					Plan de la tarjeta NFC, S/25 al mes: [COMPLETAR qué cubre el plan de la tarjeta].
+				</p>
+			</div>
+			<ul class="flex flex-col divide-y divide-white/10">
+				{cubre.map((c) => (
+					<li class="flex flex-col gap-1 py-5 first:pt-0">
+						<p class="text-lg font-semibold">{c.t}</p>
+						<p class="text-silver">{c.d}</p>
+					</li>
+				))}
+			</ul>
+		</div>
+	</section>
+
+	{/* Preguntas frecuentes */}
+	<section id="preguntas" class="scroll-mt-20 bg-darker">
+		<div class="mx-auto max-w-4xl px-4 py-20 sm:px-6">
+			<p class="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-primary">Preguntas frecuentes</p>
+			<h2 class="text-3xl font-bold tracking-tight sm:text-4xl">Lo que suelen preguntarnos</h2>
+			<div class="mt-12 border-t border-white/10">
+				{preguntas.map((f) => (
+					<details class="group border-b border-white/10">
+						<summary class="flex cursor-pointer items-center justify-between gap-4 py-5 text-[15px] font-medium text-white transition-colors hover:text-primary">
+							{f.q}
+							<svg class="h-4 w-4 shrink-0 text-primary transition-transform group-open:rotate-45" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+								<line x1="12" y1="5" x2="12" y2="19"></line>
+								<line x1="5" y1="12" x2="19" y2="12"></line>
+							</svg>
+						</summary>
+						<p class="pb-5 pr-8 text-[15px] leading-relaxed text-silver">{f.a}</p>
+					</details>
+				))}
+			</div>
+		</div>
+	</section>
+
+	{/* Llamada final */}
+	<section class="bg-dark">
+		<div class="mx-auto flex max-w-6xl flex-col items-center gap-7 px-4 py-24 text-center sm:px-6">
+			<h2 class="max-w-3xl text-3xl font-extrabold tracking-tight sm:text-5xl">
+				Tu stand con tu logo, instalado en {PLAZO}.
+			</h2>
+			<a
+				href={STAND.whatsapp}
+				target="_blank"
+				rel="noopener"
+				class="rounded-md bg-primary px-8 py-4 text-lg font-semibold text-darker transition-opacity hover:opacity-90"
+			>Pedir por WhatsApp al 970 130 174</a>
+		</div>
+	</section>
+
+	{/* Aviso del Libro de Reclamaciones y sello */}
+	<section aria-label="Libro de Reclamaciones" class="border-t border-white/10 bg-darker">
+		<div class="mx-auto flex max-w-6xl flex-col gap-6 px-4 py-10 sm:flex-row sm:items-center sm:justify-between sm:px-6">
+			<AvisoLibro />
+			<p class="text-sm text-silver">Potenciado por Impactan</p>
+		</div>
+	</section>
+</BaseLayout>

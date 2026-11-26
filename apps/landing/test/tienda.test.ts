@@ -1,0 +1,94 @@
+/**
+ * Pruebas de la pagina /tienda y del enlace de la portada.
+ *
+ *     node --test apps/landing/test/tienda.test.ts
+ *
+ * El registro de @toguchi/shared no se toca: el caso `activa: true` usa una copia
+ * del registro, solo dentro de la prueba.
+ */
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { existsSync, readFileSync, readdirSync } from "node:fs";
+import { join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { PROVEEDOR, SECCIONES, seccionActiva, type SeccionVenta } from "@toguchi/shared";
+import { RUTA_TIENDA, enlacesNav } from "../src/lib/navegacion.ts";
+import { PRODUCTOS, WHATSAPP, seccionTienda } from "../src/lib/tienda.ts";
+
+const APP = fileURLToPath(new URL("..", import.meta.url));
+const leer = (ruta: string) => readFileSync(join(APP, ruta), "utf8");
+
+const activaEn = (secciones: readonly SeccionVenta[]) => (id: string) => secciones.some((s) => s.id === id && s.activa);
+const aTienda = (href: string) => href === RUTA_TIENDA || href.startsWith(`${RUTA_TIENDA}/`) || href.startsWith(`${RUTA_TIENDA}#`);
+
+test("con la tienda en activa:false, la barra de la portada no lleva ningún enlace a /tienda", () => {
+	assert.equal(seccionTienda().activa, false, "la tienda sigue en activa:false en el registro");
+	assert.equal(enlacesNav(seccionActiva).filter((l) => aTienda(l.href)).length, 0);
+});
+
+test("con activa:true (copia del registro, solo en la prueba), el enlace a /tienda sí aparece, una vez", () => {
+	const copia = SECCIONES.map((s) => (s.id === "tienda" ? { ...s, activa: true } : s));
+	const enlaces = enlacesNav(activaEn(copia));
+	assert.deepEqual(enlaces.filter((l) => aTienda(l.href)), [{ href: RUTA_TIENDA, label: "Tienda" }]);
+	// Los demás enlaces no cambian.
+	assert.deepEqual(enlaces.filter((l) => !aTienda(l.href)), [...enlacesNav(activaEn(SECCIONES))]);
+	assert.equal(seccionTienda().activa, false, "el registro real no cambió");
+});
+
+test("la portada no enlaza a /tienda por ningún otro lado, y la barra decide con seccionActiva", () => {
+	const nav = leer("src/components/Nav.astro");
+	assert.match(nav, /enlacesNav\(seccionActiva\)/);
+	assert.doesNotMatch(nav, /["'`]\/tienda/);
+	const portada = [
+		"src/pages/index.astro",
+		"src/layouts/BaseLayout.astro",
+		...readdirSync(join(APP, "src/components")).map((f) => `src/components/${f}`),
+	];
+	for (const f of portada) assert.doesNotMatch(leer(f), /["'`(]\/tienda/, f);
+	// Si hay una compilación, el HTML de la portada tampoco.
+	const dist = join(APP, "dist/client/index.html");
+	if (existsSync(dist)) assert.doesNotMatch(readFileSync(dist, "utf8"), /href="\/tienda/);
+});
+
+test("los productos salen del registro, y cada botón lleva el número y el mensaje de su producto", () => {
+	const registro = seccionTienda().bienes;
+	assert.deepEqual(PRODUCTOS.map((p) => [p.id, p.nombre]), registro.map((b) => [b.id, b.nombre]));
+	for (const p of PRODUCTOS) {
+		const url = new URL(p.whatsapp);
+		assert.equal(url.host, "wa.me");
+		assert.equal(url.pathname, `/${WHATSAPP}`);
+		assert.equal(WHATSAPP, "51970130174");
+		const texto = url.searchParams.get("text") ?? "";
+		assert.equal(texto, p.mensaje);
+		assert.ok(texto.includes(p.nombre), `${p.id}: el mensaje nombra su producto`);
+		assert.ok(texto.includes(p.precio), `${p.id}: el mensaje lleva su precio`);
+	}
+	assert.notEqual(PRODUCTOS[0].mensaje, PRODUCTOS[1].mensaje);
+});
+
+test("precios del encargo, pago del 100 % antes y nada de «pagas ese día»", () => {
+	const pagina = leer("src/pages/tienda.astro");
+	const datos = leer("src/lib/tienda.ts");
+	const todo = pagina + datos;
+	assert.doesNotMatch(todo, /pagas ese d[ií]a/i);
+	assert.doesNotMatch(todo, /pago contra entrega|al instalar pagas|pagas al final/i);
+	assert.match(datos, /S\/79/);
+	assert.match(datos, /S\/29\.90 al mes sin permanencia/);
+	assert.match(datos, /S\/39/);
+	assert.match(datos, /S\/25 al mes/);
+	assert.match(todo, /100 %/);
+	assert.match(datos, /3 días hábiles desde el pago/);
+	assert.match(pagina, /Shalom/);
+	assert.match(pagina, /\[COMPLETAR costo de envío a provincia\]/);
+	for (const m of ["[FOTO DEL STAND NFC]", "[FOTO DE LA TARJETA NFC]", "[FOTO REAL DEL STAND"]) {
+		assert.ok(todo.includes(m), `falta el marcador ${m}`);
+	}
+	assert.match(pagina, /<AvisoLibro \/>/);
+	assert.match(pagina, /Potenciado por Impactan/);
+});
+
+test("ningún dato del proveedor escrito a mano en la tienda", () => {
+	const todo = leer("src/pages/tienda.astro") + leer("src/lib/tienda.ts");
+	for (const v of Object.values(PROVEEDOR)) assert.ok(!todo.includes(v), `escrito a mano: ${v}`);
+	assert.doesNotMatch(todo, /RUC\s*\d/);
+});

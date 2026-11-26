@@ -1,16 +1,9 @@
 ---
 import logo from "../assets/toguchi-logo.svg";
-// Con "/" delante: la barra tambien vive en las paginas legales y en el libro,
-// donde un "#servicios" relativo no lleva a ningun sitio (o, en los terminos,
-// salta al Anexo A, que tiene ese id). En la portada sigue siendo un salto
-// dentro de la misma pagina, sin recarga.
-const links = [
-	{ href: "/#servicios", label: "Servicios" },
-	{ href: "/#proceso", label: "Proceso" },
-	{ href: "/#nosotros", label: "Nosotros" },
-	{ href: "/#portafolio", label: "Portafolio" },
-	{ href: "/#contacto", label: "Contacto" },
-];
+import { seccionActiva } from "@toguchi/shared";
+import { enlacesNav } from "../lib/navegacion.ts";
+// El enlace a /tienda solo sale con la seccion tienda activa (ver lib/navegacion.ts).
+const links = enlacesNav(seccionActiva);
 const wa = "https://wa.me/51970130174?text=Hola%2C%20me%20interesa%20cotizar%20un%20proyecto";
 ---
 
