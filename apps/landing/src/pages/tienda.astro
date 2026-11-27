@@ -26,7 +26,7 @@ const pasos = [
 	{ t: "Fabricamos tu pieza", d: "La imprimimos en 3D con tu marca y programamos el chip y el QR." },
 	{
 		t: "La instalamos y la probamos",
-		d: `En ${PLAZO} queda en tu mostrador, con una prueba de escaneo hecha frente a ti.`,
+		d: `En ${PLAZO} el stand queda en tu mostrador, con una prueba de escaneo hecha frente a ti. La tarjeta NFC se prepara y despacha en ${PLAZO}; lo que tarda en llegarte depende del destino.`,
 	},
 ];
 
@@ -43,7 +43,7 @@ const preguntas = [
 	},
 	{
 		q: "¿Cuándo pago?",
-		a: `Antes de iniciar: pagas el 100 % del precio y recién entonces fabricamos tu pieza. El plazo de ${PLAZO} se cuenta desde que recibimos el pago. Medios de pago: Yape, Plin o transferencia bancaria.`,
+		a: `Antes de iniciar: pagas el 100 % del precio y recién entonces fabricamos tu pieza. El stand se instala en ${PLAZO}; la tarjeta NFC se prepara y despacha en ${PLAZO}, y el envío depende del destino. Medios de pago: Yape, Plin o transferencia bancaria.`,
 	},
 	{
 		q: "¿Garantizan una cantidad de reseñas?",
@@ -55,7 +55,7 @@ const preguntas = [
 	},
 	{
 		q: "¿Qué garantía tiene?",
-		a: "30 días por defectos de fabricación y por el funcionamiento del chip NFC en teléfonos compatibles.",
+		a: "30 días desde la instalación (stand) o desde la recepción (tarjeta), por defectos de fabricación y por el funcionamiento del chip NFC en teléfonos compatibles.",
 	},
 	{
 		q: "¿Atienden fuera de Lima?",
@@ -146,7 +146,7 @@ const preguntas = [
 		<div class="mx-auto max-w-6xl px-4 py-20 sm:px-6">
 			<p class="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-primary">Cómo funciona</p>
 			<h2 class="max-w-3xl text-3xl font-bold tracking-tight sm:text-4xl">
-				De tu pedido a tu mostrador en {PLAZO}
+				Tu stand, de tu pedido a tu mostrador en {PLAZO}
 			</h2>
 			<ol class="mt-12 grid gap-8 md:grid-cols-3">
 				{pasos.map((s, i) => (

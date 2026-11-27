@@ -82,6 +82,12 @@ test("precios del encargo, pago del 100 % antes y nada de «pagas ese día»", (
 	assert.match(pagina, /Yape, Plin o transferencia bancaria\./);
 	assert.match(pagina, /tu tarjeta digital en toguchi\.com\.pe con tu foto, nombre, cargo y logo/);
 	assert.doesNotMatch(pagina, /\[COMPLETAR/);
+	// La tarjeta se despacha en el plazo, no se instala ni se promete en la mano.
+	assert.match(pagina, /La tarjeta NFC se prepara y despacha en \$\{PLAZO\}/);
+	assert.match(pagina, /la tarjeta NFC se prepara y despacha en \$\{PLAZO\}, y el envío depende del destino/);
+	assert.doesNotMatch(pagina, /De tu pedido a tu mostrador/);
+	assert.match(pagina, /30 días desde la instalación \(stand\) o desde la recepción \(tarjeta\)/);
+	assert.doesNotMatch(pagina, /más IGV|\+ ?IGV|no incluye(n)? IGV/i);
 	for (const m of ["[FOTO DEL STAND NFC]", "[FOTO DE LA TARJETA NFC]", "[FOTO REAL DEL STAND"]) {
 		assert.ok(todo.includes(m), `falta el marcador ${m}`);
 	}
