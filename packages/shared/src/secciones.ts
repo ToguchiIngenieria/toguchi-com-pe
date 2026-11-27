@@ -56,7 +56,8 @@ export const SECCIONES: readonly SeccionVenta[] = [
 		id: "tienda",
 		nombre: "Tienda TOGUCHI",
 		anclaTerminos: "tienda",
-		// Sin codigo todavia: tendra su propio encargo. No se publica nada suyo.
+		// Sus textos legales estan en legal-tienda.ts. No se publica nada suyo hasta
+		// que Katsumi la abra.
 		activa: false,
 		// Nombres comerciales: decision de Katsumi, 2026-11-23, tomados del diseño.
 		bienes: [
@@ -76,12 +77,18 @@ export const BIENES_OTROS: readonly Bien[] = [
 	{ id: "otro-producto", nombre: "Otro producto", tipo: "producto" },
 ];
 
-export function seccionesActivas(): readonly SeccionVenta[] {
-	return SECCIONES.filter((s) => s.activa);
+/*
+ * Todas las funciones del registro reciben el registro como ultimo argumento,
+ * con SECCIONES por defecto. Las paginas y el servidor no lo pasan nunca: solo
+ * las pruebas, para comprobar que una seccion aparece al abrirla sin tocar
+ * `activa` en el codigo.
+ */
+export function seccionesActivas(secciones: readonly SeccionVenta[] = SECCIONES): readonly SeccionVenta[] {
+	return secciones.filter((s) => s.activa);
 }
 
-export function seccionActiva(id: string): boolean {
-	return SECCIONES.some((s) => s.id === id && s.activa);
+export function seccionActiva(id: string, secciones: readonly SeccionVenta[] = SECCIONES): boolean {
+	return secciones.some((s) => s.id === id && s.activa);
 }
 
 export interface GrupoBienes {
@@ -90,14 +97,14 @@ export interface GrupoBienes {
 }
 
 /** Las opciones del libro, agrupadas por seccion, sin las secciones inactivas. */
-export function opcionesLibro(): readonly GrupoBienes[] {
+export function opcionesLibro(secciones: readonly SeccionVenta[] = SECCIONES): readonly GrupoBienes[] {
 	return [
-		...seccionesActivas().map((s) => ({ grupo: s.nombre, bienes: s.bienes })),
+		...seccionesActivas(secciones).map((s) => ({ grupo: s.nombre, bienes: s.bienes })),
 		{ grupo: "Otro", bienes: BIENES_OTROS },
 	];
 }
 
 /** Todo lo que el libro acepta hoy, en una lista plana. */
-export function bienesActivos(): readonly Bien[] {
-	return opcionesLibro().flatMap((g) => g.bienes);
+export function bienesActivos(secciones: readonly SeccionVenta[] = SECCIONES): readonly Bien[] {
+	return opcionesLibro(secciones).flatMap((g) => g.bienes);
 }

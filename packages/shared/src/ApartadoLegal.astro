@@ -1,0 +1,29 @@
+---
+/**
+ * ApartadoLegal — un apartado de legal-tienda.ts: su titulo y sus parrafos y
+ * listas, con el marcado de las paginas legales (h3, p, ul).
+ */
+import TextoLegal from "./TextoLegal.astro";
+import type { Apartado } from "./legal-tienda.ts";
+
+interface Props {
+	apartado: Apartado;
+}
+
+const { apartado } = Astro.props;
+---
+
+<h3>{apartado.titulo}</h3>
+{apartado.bloques.map((b) =>
+	"parrafo" in b ? (
+		<p><TextoLegal texto={b.parrafo} /></p>
+	) : (
+		<ul>
+			{b.lista.map((i) => (
+				<li>
+					{i.etiqueta && <strong>{i.etiqueta}</strong>} <TextoLegal texto={i.texto} />
+				</li>
+			))}
+		</ul>
+	),
+)}

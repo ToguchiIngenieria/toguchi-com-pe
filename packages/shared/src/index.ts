@@ -19,3 +19,16 @@ export {
 	type SeccionVenta,
 	type TipoBien,
 } from "./secciones.ts";
+export {
+	MARCA_PENDIENTE,
+	anexoTienda,
+	planesTienda,
+	privacidadTienda,
+	type Anexo,
+	type Apartado,
+	type ApartadoPrivacidad,
+	type Bloque,
+	type Item,
+	type Parte,
+	type Texto,
+} from "./legal-tienda.ts";
