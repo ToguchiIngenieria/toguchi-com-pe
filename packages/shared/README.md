@@ -14,9 +14,12 @@ Fuente única de lo que todas las secciones de venta de TOGUCHI comparten:
 que hay un solo Libro de Reclamaciones, con un solo correlativo, una Política de privacidad y unos
 Términos y condiciones. Viven en `toguchi.com.pe` y ninguna sección los copia: todas enlazan a ellos.
 
-Los textos legales no están en este paquete: se muestran solo en sus direcciones canónicas, dentro de
-`apps/landing`, y toda otra sección enlaza a ellas. El paquete guarda sus URL y el registro del que
-dependen sus anexos y apartados.
+Los textos legales se muestran solo en sus direcciones canónicas, dentro de `apps/landing`, y toda
+otra sección enlaza a ellas. El paquete guarda sus URL y el registro del que dependen sus anexos y
+apartados. Excepción: los textos de la tienda (su anexo C, el apartado B.10 de sus planes y su
+apartado de privacidad) están en `src/legal-tienda.ts`, cuyas funciones devuelven `null` mientras la
+tienda tenga `activa: false`; las páginas los pintan con `ApartadoLegal.astro` y `TextoLegal.astro`,
+y `apps/landing/test/legal-tienda.test.ts` comprueba que no aparecen cerrada y sí abierta.
 
 ## Cómo se usa
 

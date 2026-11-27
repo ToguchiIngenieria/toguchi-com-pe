@@ -26,16 +26,26 @@
  * Los anexos salen del registro de secciones. El de planes no tiene seccion
  * propia en el registro (el encargo fija dos entradas) y se publica con la de
  * servicios de ingenieria: decision de Katsumi del 2026-11-22, porque los planes
- * recurrentes tambien son de servicios y no solo de la tienda. El de la tienda
- * queda escrito detras de `seccionActiva("tienda")`, hoy false.
+ * recurrentes tambien son de servicios y no solo de la tienda.
+ *
+ * Lo de la tienda (su anexo y el apartado de sus planes) no se escribe aqui:
+ * sale de packages/shared/src/legal-tienda.ts, que devuelve null mientras la
+ * tienda tenga `activa: false`. Sus marcas pendientes las resalta TextoLegal.
  */
 import BaseLayout from "../layouts/BaseLayout.astro";
+// Por ruta, no por "@toguchi/shared": en los worktrees de los agentes,
+// node_modules apunta al checkout principal, y el paquete no tendria estos
+// modulos nuevos hasta fusionarse.
+import ApartadoLegal from "../../../../packages/shared/src/ApartadoLegal.astro";
+import { anexoTienda, notaFaltaPagoTienda, planesTienda } from "../../../../packages/shared/src/legal-tienda.ts";
 import { PROVEEDOR, RUTAS_LEGALES, SECCIONES, seccionActiva } from "@toguchi/shared";
 
 const ACTUALIZADOS = "25 de noviembre de 2026";
 const BORRADOR = false;
 const servicios = seccionActiva("servicios");
-const tienda = seccionActiva("tienda");
+const anexoC = anexoTienda();
+const planesB = planesTienda();
+const notaB6 = notaFaltaPagoTienda();
 const listaServicios = SECCIONES.find((s) => s.id === "servicios")?.bienes ?? [];
 ---
 
@@ -109,7 +119,7 @@ const listaServicios = SECCIONES.find((s) => s.id === "servicios")?.bienes ?? []
 		<ul>
 			{servicios && <li><a href="#servicios">Anexo A — Servicios de ingeniería</a></li>}
 			{servicios && <li><a href="#planes">Anexo B — Planes recurrentes</a></li>}
-			{tienda && <li><a href="#tienda">Anexo C — Tienda en línea</a></li>}
+			{anexoC && <li><a href={`#${anexoC.id}`}>{anexoC.titulo}</a></li>}
 		</ul>
 
 		{servicios && (
@@ -271,6 +281,7 @@ const listaServicios = SECCIONES.find((s) => s.id === "servicios")?.bienes ?? []
 					Si una cuota no se paga, el servicio no se corta de golpe: te avisamos por escrito antes, y el objeto físico sigue funcionando
 					hacia su destino, sin analítica, sin reportes y sin derecho a cambios. Para reactivarlo basta ponerse al día, sin recargo.
 				</p>
+				{notaB6 && <p>{notaB6}</p>}
 
 				<h3>B.7. Baja</h3>
 				<p>
@@ -283,29 +294,15 @@ const listaServicios = SECCIONES.find((s) => s.id === "servicios")?.bienes ?? []
 
 				<h3>B.9. Comprobantes y precios</h3>
 				<p>Cada cobro recurrente tiene su comprobante electrónico, y los precios incluyen el IGV.</p>
+
+				{planesB && <ApartadoLegal apartado={planesB} />}
 			</>
 		)}
 
-		{tienda && (
+		{anexoC && (
 			<>
-				<h2 id="tienda">Anexo C — Tienda en línea</h2>
-				<h3>C.1. Precios</h3>
-				<p>Los precios incluyen el IGV. <mark>[COMPLETAR]</mark></p>
-				<h3>C.2. Medios de pago</h3>
-				<p><mark>[COMPLETAR]</mark></p>
-				<h3>C.3. Plazos y zonas de entrega</h3>
-				<p><mark>[COMPLETAR]</mark></p>
-				<h3>C.4. Cambios y devoluciones</h3>
-				<p><mark>[COMPLETAR]</mark></p>
-				<h3>C.5. Garantía legal</h3>
-				<p><mark>[COMPLETAR]</mark></p>
-				<h3>C.6. Comprobante electrónico</h3>
-				<p><mark>[COMPLETAR]</mark></p>
-				<h3>C.7. Atención de reclamos</h3>
-				<p>
-					Los reclamos y las quejas sobre compras en la tienda se registran en el mismo
-					<a href={RUTAS_LEGALES.libro}>Libro de Reclamaciones</a>. <mark>[COMPLETAR]</mark>
-				</p>
+				<h2 id={anexoC.id}>{anexoC.titulo}</h2>
+				{anexoC.apartados.map((a) => <ApartadoLegal apartado={a} />)}
 			</>
 		)}
 	</article>

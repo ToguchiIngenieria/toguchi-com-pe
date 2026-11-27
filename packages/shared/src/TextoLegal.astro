@@ -1,0 +1,24 @@
+---
+/**
+ * TextoLegal — un texto de legal-tienda.ts: sus enlaces como enlaces y sus
+ * marcas [COMPLETAR] y [VERIFICAR] resaltadas con <mark>.
+ */
+import { MARCA_PENDIENTE, type Texto } from "./legal-tienda.ts";
+
+interface Props {
+	texto: Texto;
+}
+
+const { texto } = Astro.props;
+const partes = typeof texto === "string" ? [texto] : texto;
+const trozos = partes.flatMap((p) =>
+	typeof p === "string"
+		? p
+				.split(MARCA_PENDIENTE)
+				.filter(Boolean)
+				.map((t) => ({ marca: MARCA_PENDIENTE.test(t), texto: t, enlace: null as string | null }))
+		: [{ marca: false, texto: p.texto, enlace: p.enlace }],
+);
+---
+
+{trozos.map((t) => (t.enlace ? <a href={t.enlace}>{t.texto}</a> : t.marca ? <mark>{t.texto}</mark> : t.texto))}

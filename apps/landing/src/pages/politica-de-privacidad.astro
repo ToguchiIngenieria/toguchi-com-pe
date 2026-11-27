@@ -42,16 +42,22 @@
  * Inscripciones en el RNPDP: nombres y codigos comprobados contra las cuatro
  * constancias, en la carpeta RNPDP del mismo encargo.
  *
- * Un apartado por tratamiento. El de la tienda queda escrito detras de
- * `seccionActiva("tienda")`, que hoy es false: la politica describe lo que se
- * hace de verdad, y la tienda todavia no recoge datos.
+ * Un apartado por tratamiento. El de la tienda sale de
+ * packages/shared/src/legal-tienda.ts, que devuelve null mientras la tienda tenga
+ * `activa: false`: la politica describe lo que se hace de verdad, y la tienda
+ * todavia no recoge datos.
  */
 import BaseLayout from "../layouts/BaseLayout.astro";
-import { PROVEEDOR, RUTAS_LEGALES, seccionActiva } from "@toguchi/shared";
+// Por ruta, no por "@toguchi/shared": en los worktrees de los agentes,
+// node_modules apunta al checkout principal, y el paquete no tendria estos
+// modulos nuevos hasta fusionarse.
+import TextoLegal from "../../../../packages/shared/src/TextoLegal.astro";
+import { privacidadTienda } from "../../../../packages/shared/src/legal-tienda.ts";
+import { PROVEEDOR, RUTAS_LEGALES } from "@toguchi/shared";
 
 const ACTUALIZADA = "25 de noviembre de 2026";
 const BORRADOR = false;
-const tienda = seccionActiva("tienda");
+const tienda = privacidadTienda();
 const BANCOS = {
 	contacto: { nombre: "Usuarios de la página web", codigo: "PJ-2026-6497" },
 	libro: { nombre: "Quejas y reclamos", codigo: "PJ-2026-6496" },
@@ -235,13 +241,13 @@ const BANCOS = {
 
 		{tienda && (
 			<>
-				<h3 id="tienda">2.5. Compras en la tienda</h3>
+				<h3 id={tienda.id}>2.5. {tienda.titulo}</h3>
 				<ul>
-					<li><strong>Qué datos.</strong> <mark>[COMPLETAR datos de compra y de entrega]</mark>.</li>
-					<li><strong>Para qué.</strong> <mark>[COMPLETAR]</mark>.</li>
-					<li><strong>Base legal.</strong> <mark>[COMPLETAR]</mark>.</li>
-					<li><strong>Medios de pago y quién los trata por encargo nuestro.</strong> <mark>[COMPLETAR medios de pago y su encargado]</mark>.</li>
-					<li><strong>Cuánto tiempo.</strong> <mark>[COMPLETAR plazo de conservación por obligación tributaria]</mark>.</li>
+					{tienda.items.map((i) => (
+						<li>
+							{i.etiqueta && <strong>{i.etiqueta}</strong>} <TextoLegal texto={i.texto} />
+						</li>
+					))}
 				</ul>
 			</>
 		)}
