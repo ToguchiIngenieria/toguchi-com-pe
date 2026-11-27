@@ -88,6 +88,9 @@ test("precios del encargo, pago del 100 % antes y nada de «pagas ese día»", (
 	assert.doesNotMatch(pagina, /De tu pedido a tu mostrador/);
 	assert.match(pagina, /30 días desde la instalación \(stand\) o desde la recepción \(tarjeta\)/);
 	assert.doesNotMatch(pagina, /más IGV|\+ ?IGV|no incluye(n)? IGV/i);
+	assert.equal(pagina.split("Precios en soles, incluyen IGV.").length - 1, 1, "el aviso del IGV, una vez");
+	const html = join(APP, "dist/client/tienda.html");
+	if (existsSync(html)) assert.ok(readFileSync(html, "utf8").includes("Precios en soles, incluyen IGV."));
 	for (const m of ["[FOTO DEL STAND NFC]", "[FOTO DE LA TARJETA NFC]", "[FOTO REAL DEL STAND"]) {
 		assert.ok(todo.includes(m), `falta el marcador ${m}`);
 	}
