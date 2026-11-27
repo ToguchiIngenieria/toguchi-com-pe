@@ -78,8 +78,10 @@ test("precios del encargo, pago del 100 % antes y nada de «pagas ese día»", (
 	assert.match(datos, /S\/25 al mes/);
 	assert.match(todo, /100 %/);
 	assert.match(datos, /3 días hábiles desde el pago/);
-	assert.match(pagina, /Shalom/);
-	assert.match(pagina, /\[COMPLETAR costo de envío a provincia\]/);
+	assert.match(pagina, /Enviamos a Lima y provincias\. El costo depende del destino y del proveedor de envío; te lo confirmamos por WhatsApp antes de que pagues\./);
+	assert.match(pagina, /Yape, Plin o transferencia bancaria\./);
+	assert.match(pagina, /tu tarjeta digital en toguchi\.com\.pe con tu foto, nombre, cargo y logo/);
+	assert.doesNotMatch(pagina, /\[COMPLETAR/);
 	for (const m of ["[FOTO DEL STAND NFC]", "[FOTO DE LA TARJETA NFC]", "[FOTO REAL DEL STAND"]) {
 		assert.ok(todo.includes(m), `falta el marcador ${m}`);
 	}

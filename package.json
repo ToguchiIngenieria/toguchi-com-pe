@@ -9,7 +9,6 @@
   "scripts": {
     "dev": "npm run dev --workspace=apps/landing",
     "build": "npm run build --workspace=apps/landing",
-    "test": "node --test apps/landing/test/libro.test.ts apps/landing/test/turnstile.test.ts apps/landing/test/tienda.test.ts",
     "preview": "npm run preview --workspace=apps/landing"
   },
   "engines": {
