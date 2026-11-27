@@ -15,10 +15,15 @@
  *   sobre reseñas y la del comprobante;
  * - decisiones de Katsumi de la tarea T4 (envio, medios de pago, IGV, plazos,
  *   garantia, cambios y devoluciones, plan obligatorio, plan de la tarjeta con el
- *   texto de /tienda, datos del pedido y su conservacion). El conteo de escaneos
- *   no tiene codigo en este repositorio: lo que registra queda [COMPLETAR]. La base
- *   legal es la del apartado 2.4 publicado («Si nos contratas»); el banco de datos
- *   queda [COMPLETAR], para el abogado.
+ *   texto de /tienda, datos del pedido y su conservacion). La base legal es la del
+ *   apartado 2.4 publicado («Si nos contratas»); el banco de datos queda
+ *   [COMPLETAR], para el abogado.
+ * - decisiones de Katsumi de la tarea T7: cancelar o dejar de pagar tienen el
+ *   mismo efecto (B.6 y B.10); el telefono y la direccion se guardan como los datos
+ *   de la pagina; y el termino «aperturas del enlace», no «escaneos» (enmienda del
+ *   2026-08-31 en la base de planes). Lo que se registra por cada apertura sale del
+ *   Worker toguchi-review-redirector (repo NFC_Review_Stands, base D1
+ *   toguchi_review), que no esta en este repositorio.
  * Lo que ninguna dice va como [COMPLETAR] o [VERIFICAR], y la pagina lo marca.
  */
 import { SECCIONES, seccionActiva, type SeccionVenta } from "./secciones.ts";
@@ -193,7 +198,7 @@ export function planesTienda(secciones: readonly SeccionVenta[] = SECCIONES): Ap
 					{
 						etiqueta: "Plan del stand NFC de reseñas: S/29.90 al mes.",
 						texto:
-							"Mantiene el enlace del stand funcionando: si cambias de local o de ficha de Google, lo redirigimos sin fabricar otra pieza. Incluye el conteo de escaneos, para que sepas cuántas personas tocaron o escanearon el stand, y un reporte de uso cada mes, por WhatsApp o por correo.",
+							"Mantiene el enlace del stand funcionando: si cambias de local o de ficha de Google, lo redirigimos sin fabricar otra pieza. Incluye el conteo de aperturas del enlace, para que sepas cuántas veces se abrió el enlace de tu stand, y un reporte de uso cada mes, por WhatsApp o por correo.",
 					},
 					{
 						etiqueta: "Plan de la tarjeta NFC: S/25 al mes.",
@@ -205,10 +210,23 @@ export function planesTienda(secciones: readonly SeccionVenta[] = SECCIONES): Ap
 			{ parrafo: "Los precios de los planes están en soles e incluyen el IGV." },
 			{
 				parrafo:
-					"El plan es obligatorio al comprar el producto, pero no tiene permanencia: lo cancelas cuando quieras, sin penalidad, avisándonos por escrito antes del siguiente cobro. Al cancelarlo, la página de tu producto deja de funcionar. El stand es tuyo desde el primer día.",
+					"El plan es obligatorio al comprar el producto, pero no tiene permanencia: lo cancelas cuando quieras, sin penalidad, avisándonos por escrito antes del siguiente cobro. El stand es tuyo desde el primer día.",
+			},
+			{
+				parrafo:
+					"Si cancelas el plan o dejas de pagarlo, pasa lo mismo que dice B.6: tu stand o tu tarjeta siguen abriendo un destino fijo —tu ficha de Google o tu WhatsApp—, pero pierdes la página, los cambios y los reportes.",
 			},
 		],
 	};
+}
+
+/**
+ * Frase que se suma al final de B.6 (falta de pago) para que B.6 y B.10 digan lo
+ * mismo en los planes de la tienda. Null con la tienda cerrada.
+ */
+export function notaFaltaPagoTienda(secciones: readonly SeccionVenta[] = SECCIONES): string | null {
+	if (!tienda(secciones)) return null;
+	return "En los planes de la tienda pasa lo mismo si cancelas el plan: tu stand o tu tarjeta siguen abriendo un destino fijo —tu ficha de Google o tu WhatsApp—, pero pierdes la página, los cambios y los reportes (B.10).";
 }
 
 /** Apartado de la Politica de privacidad. Null con la tienda cerrada. */
@@ -242,14 +260,14 @@ export function privacidadTienda(secciones: readonly SeccionVenta[] = SECCIONES)
 					"El pedido llega por WhatsApp, un servicio de WhatsApp LLC, empresa de Meta Platforms, Inc. El mensaje lo envías tú por ese servicio, sujeto a sus propias condiciones.",
 			},
 			{
-				etiqueta: "Conteo de escaneos.",
+				etiqueta: "Aperturas del enlace.",
 				texto:
-					"El plan del stand cuenta los escaneos de tu stand para tu reporte mensual. [COMPLETAR qué registra el conteo de escaneos]",
+					"El plan del stand cuenta las aperturas del enlace de tu stand para tu reporte mensual. Por cada apertura registramos el código, la fecha y la hora, el tipo de dispositivo, el sistema operativo, el país y la ciudad aproximados y el dominio de origen. No registramos la dirección IP ni datos que identifiquen a la persona que abre el enlace.",
 			},
 			{
 				etiqueta: "Cuánto tiempo.",
 				texto:
-					"Los datos de la página de tu producto, mientras tu plan esté activo; los borramos a los treinta (30) días de que lo canceles. Los de tus comprobantes, el tiempo que exige la normativa tributaria. [COMPLETAR cuánto se guardan los demás datos del pedido: teléfono y dirección de envío]",
+					"Los datos de la página de tu producto, tu teléfono y tu dirección de envío, mientras tu plan esté activo; los borramos a los treinta (30) días de que lo canceles. Si constan en una boleta o una factura, y los demás datos de tus comprobantes, el tiempo que exige la normativa tributaria.",
 			},
 		],
 	};

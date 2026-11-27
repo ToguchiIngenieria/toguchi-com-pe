@@ -15,6 +15,7 @@ import {
 	SECCIONES,
 	anexoTienda,
 	bienesActivos,
+	notaFaltaPagoTienda,
 	opcionesLibro,
 	planesTienda,
 	privacidadTienda,
@@ -32,7 +33,7 @@ const pagina = (nombre: string): string =>
 	readFileSync(new URL(`../src/pages/${nombre}.astro`, import.meta.url), "utf8");
 
 /** Frases que solo pueden venir de los textos de la tienda. */
-const SEÑALES = ["Shalom", "S/29.90", "S/25", "Anexo C", "chip NFC", "Pedidos de la tienda", "Conteo de escaneos"];
+const SEÑALES = ["Shalom", "S/29.90", "S/25", "Anexo C", "chip NFC", "Pedidos de la tienda", "aperturas del enlace", "ficha de Google"];
 
 test("los ids y nombres de la tienda no cambian, y en el código sigue cerrada", () => {
 	assert.equal(TIENDA.id, "tienda");
@@ -48,6 +49,7 @@ test("los ids y nombres de la tienda no cambian, y en el código sigue cerrada",
 test("con activa:false, nada de la tienda aparece en los documentos ni en el libro", () => {
 	assert.equal(anexoTienda(), null);
 	assert.equal(planesTienda(), null);
+	assert.equal(notaFaltaPagoTienda(), null);
 	assert.equal(privacidadTienda(), null);
 	assert.equal(opcionesLibro().some((g) => g.grupo === TIENDA.nombre), false);
 	const ids = new Set(bienesActivos().map((b) => b.id));
@@ -82,14 +84,32 @@ test("con activa:true (solo aquí), la tienda aparece en los documentos y en el 
 	for (const b of TIENDA.bienes) assert.ok(textoAnexo.includes(b.nombre), b.nombre);
 
 	const planes = JSON.stringify(planesTienda(ABIERTA));
-	for (const s of ["S/29.90 al mes", "S/25 al mes", "obligatorio", "sin penalidad", "deja de funcionar", "Google Maps"]) {
+	for (const s of [
+		"S/29.90 al mes",
+		"S/25 al mes",
+		"obligatorio",
+		"sin penalidad",
+		"Google Maps",
+		"aperturas del enlace",
+		"Si cancelas el plan o dejas de pagarlo",
+		"destino fijo",
+	]) {
 		assert.ok(planes.includes(s), `falta «${s}» en los planes`);
 	}
 
 	const privacidad = privacidadTienda(ABIERTA);
 	assert.ok(privacidad);
 	const textoPrivacidad = JSON.stringify(privacidad);
-	for (const s of ["dirección de envío", "DNI o RUC", "teléfono", "logo", "Meta", "escaneos", "treinta (30) días de que lo canceles"]) {
+	for (const s of [
+		"dirección de envío",
+		"DNI o RUC",
+		"teléfono",
+		"logo",
+		"Meta",
+		"aperturas del enlace",
+		"No registramos la dirección IP",
+		"treinta (30) días de que lo canceles",
+	]) {
 		assert.ok(textoPrivacidad.includes(s), `falta «${s}» en la privacidad`);
 	}
 
@@ -104,15 +124,39 @@ test("con activa:true (solo aquí), la tienda aparece en los documentos y en el 
 });
 
 test("lo que Katsumi no decidió queda marcado, no inventado; lo que decidió ya no lleva marca", () => {
-	const todo = JSON.stringify([anexoTienda(ABIERTA), planesTienda(ABIERTA), privacidadTienda(ABIERTA)]);
-	for (const s of [
-		"[COMPLETAR qué registra el conteo de escaneos]",
+	const todo = JSON.stringify([
+		anexoTienda(ABIERTA),
+		planesTienda(ABIERTA),
+		notaFaltaPagoTienda(ABIERTA),
+		privacidadTienda(ABIERTA),
+	]);
+	// Lo único pendiente: el banco de datos, para el abogado.
+	assert.deepEqual(todo.match(/\[(COMPLETAR|VERIFICAR)[^\]]*\]/g), [
 		"[COMPLETAR banco de datos en que se inscriben los pedidos de la tienda]",
-	]) {
-		assert.ok(todo.includes(s), `falta la marca «${s}»`);
-	}
-	// El anexo C y los planes quedan sin marcas; y no se nombra a ningún transportista.
-	assert.doesNotMatch(JSON.stringify([anexoTienda(ABIERTA), planesTienda(ABIERTA)]), /\[(COMPLETAR|VERIFICAR)/);
+	]);
 	assert.equal(todo.includes("Shalom"), false);
-	assert.equal(todo.includes("VERIFICAR"), false);
+});
+
+test("el conteo se llama «aperturas del enlace» en todos los textos de la tienda, y ninguno dice «escaneo»", () => {
+	const textos = {
+		anexo: JSON.stringify(anexoTienda(ABIERTA)),
+		planes: JSON.stringify(planesTienda(ABIERTA)),
+		notaB6: JSON.stringify(notaFaltaPagoTienda(ABIERTA)),
+		privacidad: JSON.stringify(privacidadTienda(ABIERTA)),
+	};
+	for (const [nombre, texto] of Object.entries(textos)) {
+		assert.doesNotMatch(texto, /escane/i, `${nombre} dice «escaneo»`);
+	}
+	assert.ok(textos.planes.includes("aperturas del enlace"));
+	assert.ok(textos.privacidad.includes("aperturas del enlace"));
+});
+
+test("cancelar o dejar de pagar tienen el mismo efecto en B.6 y en B.10", () => {
+	const nota = notaFaltaPagoTienda(ABIERTA);
+	const planes = JSON.stringify(planesTienda(ABIERTA));
+	assert.ok(nota);
+	const efecto = "tu stand o tu tarjeta siguen abriendo un destino fijo —tu ficha de Google o tu WhatsApp—, pero pierdes la página, los cambios y los reportes";
+	assert.ok(nota.includes(efecto), "B.6");
+	assert.ok(planes.includes(efecto), "B.10");
+	assert.equal(planes.includes("deja de funcionar"), false);
 });

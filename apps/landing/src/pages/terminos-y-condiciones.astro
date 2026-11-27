@@ -37,7 +37,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 // node_modules apunta al checkout principal, y el paquete no tendria estos
 // modulos nuevos hasta fusionarse.
 import ApartadoLegal from "../../../../packages/shared/src/ApartadoLegal.astro";
-import { anexoTienda, planesTienda } from "../../../../packages/shared/src/legal-tienda.ts";
+import { anexoTienda, notaFaltaPagoTienda, planesTienda } from "../../../../packages/shared/src/legal-tienda.ts";
 import { PROVEEDOR, RUTAS_LEGALES, SECCIONES, seccionActiva } from "@toguchi/shared";
 
 const ACTUALIZADOS = "25 de noviembre de 2026";
@@ -45,6 +45,7 @@ const BORRADOR = false;
 const servicios = seccionActiva("servicios");
 const anexoC = anexoTienda();
 const planesB = planesTienda();
+const notaB6 = notaFaltaPagoTienda();
 const listaServicios = SECCIONES.find((s) => s.id === "servicios")?.bienes ?? [];
 ---
 
@@ -280,6 +281,7 @@ const listaServicios = SECCIONES.find((s) => s.id === "servicios")?.bienes ?? []
 					Si una cuota no se paga, el servicio no se corta de golpe: te avisamos por escrito antes, y el objeto físico sigue funcionando
 					hacia su destino, sin analítica, sin reportes y sin derecho a cambios. Para reactivarlo basta ponerse al día, sin recargo.
 				</p>
+				{notaB6 && <p>{notaB6}</p>}
 
 				<h3>B.7. Baja</h3>
 				<p>

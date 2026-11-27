@@ -22,6 +22,7 @@ export {
 export {
 	MARCA_PENDIENTE,
 	anexoTienda,
+	notaFaltaPagoTienda,
 	planesTienda,
 	privacidadTienda,
 	type Anexo,
