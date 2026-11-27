@@ -9,10 +9,16 @@
  *
  * Fuentes, y nada mas:
  * - _encargo/ENCARGO_TIENDA_2026-11-22.md, seccion T2, y la tarea T2 del
- *   orquestador (precios de los planes, plazo, garantia, envios por Shalom);
+ *   orquestador (precios de los planes, plazo, garantia);
  * - _encargo/diseno_tienda_Main.dc.html: lo que cubre el plan del stand, que el
  *   pedido llega por WhatsApp con el logo y el nombre del negocio, la respuesta
- *   sobre reseñas y la del comprobante.
+ *   sobre reseñas y la del comprobante;
+ * - decisiones de Katsumi de la tarea T4 (envio, medios de pago, IGV, plazos,
+ *   garantia, cambios y devoluciones, plan obligatorio, plan de la tarjeta con el
+ *   texto de /tienda, datos del pedido y su conservacion). El conteo de escaneos
+ *   no tiene codigo en este repositorio: lo que registra queda [COMPLETAR]. La base
+ *   legal es la del apartado 2.4 publicado («Si nos contratas»); el banco de datos
+ *   queda [COMPLETAR], para el abogado.
  * Lo que ninguna dice va como [COMPLETAR] o [VERIFICAR], y la pagina lo marca.
  */
 import { SECCIONES, seccionActiva, type SeccionVenta } from "./secciones.ts";
@@ -85,24 +91,31 @@ export function anexoTienda(secciones: readonly SeccionVenta[] = SECCIONES): Ane
 			},
 			{
 				titulo: "C.3. Precios",
-				bloques: [{ parrafo: "Los precios de la tienda están en soles. [VERIFICAR con Katsumi si incluyen el IGV]" }],
+				bloques: [{ parrafo: "Los precios de la tienda están en soles e incluyen el IGV." }],
 			},
 			{
 				titulo: "C.4. Pago",
 				bloques: [
 					{ parrafo: "Pagas el 100 % del pedido antes de que empecemos a prepararlo." },
-					{ parrafo: "Medios de pago: [COMPLETAR]" },
-					{
-						parrafo:
-							"[VERIFICAR con Katsumi: el diseño de la página de la tienda dice «Pagas ese día», el de la instalación]",
-					},
+					{ parrafo: "Medios de pago: Yape, Plin o transferencia bancaria." },
 				],
 			},
 			{
-				titulo: "C.5. Plazo de instalación",
+				titulo: "C.5. Plazos",
 				bloques: [
-					{ parrafo: "Instalamos tu pedido dentro de los tres (3) días hábiles siguientes al pago." },
-					{ parrafo: "[VERIFICAR con Katsumi: si el plazo vale igual para la tarjeta, que se entrega y no se instala]" },
+					{
+						lista: [
+							{
+								etiqueta: "Stand NFC de reseñas:",
+								texto: "lo instalamos dentro de los tres (3) días hábiles siguientes al pago.",
+							},
+							{
+								etiqueta: "Tarjeta de presentación NFC:",
+								texto:
+									"la preparamos y la despachamos dentro de los tres (3) días hábiles siguientes al pago. El tiempo de envío depende del destino.",
+							},
+						],
+					},
 				],
 			},
 			{
@@ -110,7 +123,7 @@ export function anexoTienda(secciones: readonly SeccionVenta[] = SECCIONES): Ane
 				bloques: [
 					{
 						parrafo:
-							"Enviamos a Lima y a provincia por Shalom. El envío tiene un costo aparte del precio del producto: [COMPLETAR costo].",
+							"Enviamos a Lima y provincias. El costo depende del destino y del proveedor de envío; te lo confirmamos por WhatsApp antes de que pagues.",
 					},
 				],
 			},
@@ -119,7 +132,7 @@ export function anexoTienda(secciones: readonly SeccionVenta[] = SECCIONES): Ane
 				bloques: [
 					{
 						parrafo:
-							"Damos treinta (30) días de garantía por defectos de fabricación y por el funcionamiento del chip NFC en teléfonos compatibles. [VERIFICAR con Katsumi: desde cuándo se cuentan, el pago, la entrega o la instalación]",
+							"Damos treinta (30) días de garantía por defectos de fabricación y por el funcionamiento del chip NFC en teléfonos compatibles. Se cuentan desde la instalación, en el stand, y desde que la recibes, en la tarjeta.",
 					},
 					{
 						parrafo:
@@ -133,7 +146,12 @@ export function anexoTienda(secciones: readonly SeccionVenta[] = SECCIONES): Ane
 			},
 			{
 				titulo: "C.9. Cambios y devoluciones",
-				bloques: [{ parrafo: "[COMPLETAR]" }],
+				bloques: [
+					{
+						parrafo:
+							"Los productos de la tienda se hacen a tu medida, con tu marca y tus datos: no se devuelven por arrepentimiento. Si tu producto llega con una falla o no funciona, lo cambiamos o lo reparamos dentro de la garantía.",
+					},
+				],
 			},
 			{
 				titulo: "C.10. Planes mensuales",
@@ -169,7 +187,7 @@ export function planesTienda(secciones: readonly SeccionVenta[] = SECCIONES): Ap
 	return {
 		titulo: "B.10. Planes de la tienda",
 		bloques: [
-			{ parrafo: "Los productos de la tienda tienen estos planes mensuales:" },
+			{ parrafo: "Cada producto de la tienda se compra con su plan mensual:" },
 			{
 				lista: [
 					{
@@ -178,15 +196,16 @@ export function planesTienda(secciones: readonly SeccionVenta[] = SECCIONES): Ap
 							"Mantiene el enlace del stand funcionando: si cambias de local o de ficha de Google, lo redirigimos sin fabricar otra pieza. Incluye el conteo de escaneos, para que sepas cuántas personas tocaron o escanearon el stand, y un reporte de uso cada mes, por WhatsApp o por correo.",
 					},
 					{
-						etiqueta: "Plan de la tarjeta de presentación NFC: S/25 al mes.",
-						texto: "[COMPLETAR qué cubre: el diseño de la tienda no lo describe]",
+						etiqueta: "Plan de la tarjeta NFC: S/25 al mes.",
+						texto:
+							"Tu tarjeta digital en toguchi.com.pe con tu foto, nombre, cargo y logo; botón para guardar tu contacto; WhatsApp, llamada, correo, web y tus redes sociales; tu ubicación en Google Maps. Si cambian tus datos, los actualizamos.",
 					},
 				],
 			},
-			{ parrafo: "[VERIFICAR con Katsumi si estos precios incluyen el IGV, como dice B.9]" },
+			{ parrafo: "Los precios de los planes están en soles e incluyen el IGV." },
 			{
 				parrafo:
-					"Los planes no tienen permanencia. Para darte de baja, nos avisas por escrito antes del siguiente cobro. El stand es tuyo desde el primer día. [VERIFICAR con Katsumi: si el plan es obligatorio al comprar el producto]",
+					"El plan es obligatorio al comprar el producto, pero no tiene permanencia: lo cancelas cuando quieras, sin penalidad, avisándonos por escrito antes del siguiente cobro. Al cancelarlo, la página de tu producto deja de funcionar. El stand es tuyo desde el primer día.",
 			},
 		],
 	};
@@ -202,17 +221,20 @@ export function privacidadTienda(secciones: readonly SeccionVenta[] = SECCIONES)
 			{
 				etiqueta: "Qué datos.",
 				texto:
-					"Los que nos envías por WhatsApp al hacer tu pedido: el nombre de tu negocio, su logo y tu teléfono; y, para la tarjeta de presentación NFC, los enlaces que elijas que abra. [VERIFICAR con Katsumi: la dirección de instalación o de envío y los datos del comprobante, que el pedido también necesita]",
+					"Los que nos envías por WhatsApp al hacer tu pedido: tu nombre, tu teléfono, tu dirección de envío, los datos para la boleta o la factura (DNI o RUC), y el nombre y el logo de tu negocio. Para la tarjeta NFC, además, los datos de tu página: tu foto, tu nombre, tu cargo, tu logo, tu WhatsApp, tu teléfono, tu correo, tu web, tus redes sociales y tu ubicación en Google Maps.",
 			},
 			{
 				etiqueta: "Para qué.",
 				texto:
-					"Para preparar tu pedido: fabricar la pieza con tu marca, programar el chip y el código QR con tus enlaces, y coordinar contigo el pago, la instalación o el envío y la garantía.",
+					"Para preparar tu pedido: fabricar la pieza con tu marca, programar el chip y el código QR, coordinar contigo el pago, la instalación o el envío y la garantía, y emitir tu comprobante. Los datos de la página de tu tarjeta se publican en tu tarjeta digital en toguchi.com.pe.",
 			},
 			{
 				etiqueta: "Base legal.",
-				texto:
-					"La ejecución del contrato que celebras con nosotros (Ley 29733, artículo 14, numeral 5). [VERIFICAR con Katsumi, y el banco de datos en que se inscribe]",
+				texto: "La ejecución del contrato que celebras con nosotros (Ley 29733, artículo 14, numeral 5).",
+			},
+			{
+				etiqueta: "Banco de datos:",
+				texto: "[COMPLETAR banco de datos en que se inscriben los pedidos de la tienda]",
 			},
 			{
 				etiqueta: "WhatsApp.",
@@ -222,9 +244,13 @@ export function privacidadTienda(secciones: readonly SeccionVenta[] = SECCIONES)
 			{
 				etiqueta: "Conteo de escaneos.",
 				texto:
-					"Si contratas un plan, contamos los escaneos de tu stand o de tu tarjeta para tu reporte mensual. [COMPLETAR: qué registra cada escaneo y si identifica a alguien]",
+					"El plan del stand cuenta los escaneos de tu stand para tu reporte mensual. [COMPLETAR qué registra el conteo de escaneos]",
 			},
-			{ etiqueta: "Cuánto tiempo.", texto: "[COMPLETAR]" },
+			{
+				etiqueta: "Cuánto tiempo.",
+				texto:
+					"Los datos de la página de tu producto, mientras tu plan esté activo; los borramos a los treinta (30) días de que lo canceles. Los de tus comprobantes, el tiempo que exige la normativa tributaria. [COMPLETAR cuánto se guardan los demás datos del pedido: teléfono y dirección de envío]",
+			},
 		],
 	};
 }

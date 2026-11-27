@@ -66,20 +66,30 @@ test("con activa:true (solo aquí), la tienda aparece en los documentos y en el 
 	assert.ok(anexo);
 	assert.equal(anexo.id, "tienda");
 	const textoAnexo = JSON.stringify(anexo);
-	for (const s of ["WhatsApp", "Shalom", "chip NFC", "tres (3) días hábiles", "100 %", "treinta (30) días"]) {
+	for (const s of [
+		"WhatsApp",
+		"Lima y provincias",
+		"Yape, Plin o transferencia bancaria",
+		"incluyen el IGV",
+		"chip NFC",
+		"tres (3) días hábiles",
+		"100 %",
+		"treinta (30) días",
+		"arrepentimiento",
+	]) {
 		assert.ok(textoAnexo.includes(s), `falta «${s}» en el Anexo C`);
 	}
 	for (const b of TIENDA.bienes) assert.ok(textoAnexo.includes(b.nombre), b.nombre);
 
 	const planes = JSON.stringify(planesTienda(ABIERTA));
-	for (const s of ["S/29.90 al mes", "S/25 al mes", "permanencia", "por escrito antes del siguiente cobro"]) {
+	for (const s of ["S/29.90 al mes", "S/25 al mes", "obligatorio", "sin penalidad", "deja de funcionar", "Google Maps"]) {
 		assert.ok(planes.includes(s), `falta «${s}» en los planes`);
 	}
 
 	const privacidad = privacidadTienda(ABIERTA);
 	assert.ok(privacidad);
 	const textoPrivacidad = JSON.stringify(privacidad);
-	for (const s of ["nombre de tu negocio", "logo", "teléfono", "enlaces", "Meta", "escaneos", "Cuánto tiempo"]) {
+	for (const s of ["dirección de envío", "DNI o RUC", "teléfono", "logo", "Meta", "escaneos", "treinta (30) días de que lo canceles"]) {
 		assert.ok(textoPrivacidad.includes(s), `falta «${s}» en la privacidad`);
 	}
 
@@ -93,16 +103,16 @@ test("con activa:true (solo aquí), la tienda aparece en los documentos y en el 
 	for (const id of IDS_BIENES) assert.ok(ids.has(id), id);
 });
 
-test("lo que no está en el encargo ni en el diseño queda marcado, no inventado", () => {
+test("lo que Katsumi no decidió queda marcado, no inventado; lo que decidió ya no lleva marca", () => {
 	const todo = JSON.stringify([anexoTienda(ABIERTA), planesTienda(ABIERTA), privacidadTienda(ABIERTA)]);
 	for (const s of [
-		"[VERIFICAR con Katsumi si incluyen el IGV]",
-		"Medios de pago: [COMPLETAR]",
-		"[COMPLETAR costo]",
-		"[COMPLETAR: qué registra cada escaneo y si identifica a alguien]",
+		"[COMPLETAR qué registra el conteo de escaneos]",
+		"[COMPLETAR banco de datos en que se inscriben los pedidos de la tienda]",
 	]) {
 		assert.ok(todo.includes(s), `falta la marca «${s}»`);
 	}
-	assert.match(JSON.stringify(anexoTienda(ABIERTA)), /Cambios y devoluciones"[^}]*\[COMPLETAR\]/);
-	assert.match(JSON.stringify(privacidadTienda(ABIERTA)), /Cuánto tiempo\.","texto":"\[COMPLETAR\]"/);
+	// El anexo C y los planes quedan sin marcas; y no se nombra a ningún transportista.
+	assert.doesNotMatch(JSON.stringify([anexoTienda(ABIERTA), planesTienda(ABIERTA)]), /\[(COMPLETAR|VERIFICAR)/);
+	assert.equal(todo.includes("Shalom"), false);
+	assert.equal(todo.includes("VERIFICAR"), false);
 });
