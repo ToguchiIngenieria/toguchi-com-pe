@@ -541,6 +541,7 @@ test("la D1 del libro está solo en producción: nivel superior, y en ningún ot
 	assert.match(d1.database_id ?? "", /^86226fbc-/);
 	for (const clave of ["env", "previews"]) assert.equal(clave in worker, false, clave);
 	assert.equal(worker.preview_urls, false, "una versión sin desplegar no tiene dirección");
+	assert.equal(worker.workers_dev, false, "sin dirección en *.workers.dev");
 	// La configuración de las migraciones nombra la misma base.
 	const m = migraciones.d1_databases![0];
 	assert.deepEqual([m.binding, m.database_name, m.migrations_dir], [d1.binding, d1.database_name, d1.migrations_dir]);
