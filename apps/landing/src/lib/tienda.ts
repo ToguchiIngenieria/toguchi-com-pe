@@ -31,7 +31,9 @@ function bien(id: string): Bien {
 export interface ProductoTienda {
 	readonly id: string;
 	readonly nombre: string;
-	readonly marcadorFoto: string;
+	/** Archivo en src/assets/tienda/ (1:1); la pagina lo optimiza con astro:assets. */
+	readonly foto: string;
+	readonly altFoto: string;
 	readonly paraQuien: string;
 	readonly puntos: readonly string[];
 	readonly precio: string;
@@ -49,7 +51,9 @@ function producto(p: Omit<ProductoTienda, "nombre" | "mensaje" | "whatsapp">): P
 
 export const STAND = producto({
 	id: "tienda-stand-resenas",
-	marcadorFoto: "[FOTO DEL STAND NFC]",
+	foto: "stand-frontal_1x1.jpg",
+	altFoto:
+		"Stand negro de reseñas, visto de frente: dice «Déjanos una reseña», con cinco estrellas, un ícono para acercar el teléfono y un código QR para escanear.",
 	paraQuien: "Para restaurantes, salones, clínicas y tiendas que quieren subir su puntaje en Google.",
 	puntos: [
 		"Impreso en 3D con tu logo en relieve",
@@ -64,7 +68,8 @@ export const STAND = producto({
 
 export const TARJETA = producto({
 	id: "tienda-tarjeta-nfc",
-	marcadorFoto: "[FOTO DE LA TARJETA NFC]",
+	foto: "tarjeta-mano-reloj_1x1.jpg",
+	altFoto: "Una mano sostiene la tarjeta NFC negra con el logo de TOGUCHI y la dirección toguchi.com.pe en relieve celeste.",
 	paraQuien: "Para profesionales y vendedores que entregan su contacto todos los días.",
 	puntos: [
 		"Impresa en 3D con tu nombre y tu logo",

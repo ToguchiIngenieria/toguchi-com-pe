@@ -95,11 +95,31 @@ test("precios del encargo, pago del 100 % antes y nada de «pagas ese día»", (
 	assert.doesNotMatch(pagina, /tocaron o escanearon/);
 	const html = join(APP, "dist/client/tienda.html");
 	if (existsSync(html)) assert.ok(readFileSync(html, "utf8").includes("Precios en soles, incluyen IGV."));
-	for (const m of ["[FOTO DEL STAND NFC]", "[FOTO DE LA TARJETA NFC]", "[FOTO REAL DEL STAND"]) {
-		assert.ok(todo.includes(m), `falta el marcador ${m}`);
-	}
 	assert.match(pagina, /<AvisoLibro \/>/);
 	assert.match(pagina, /Potenciado por Impactan/);
+});
+
+test("las fotos son reales: ninguna marca [FOTO, y cada imagen lleva su alt", () => {
+	const pagina = leer("src/pages/tienda.astro");
+	const datos = leer("src/lib/tienda.ts");
+	assert.doesNotMatch(pagina, /\[FOTO/, "marca de foto en la página");
+	assert.doesNotMatch(datos, /\[FOTO/, "marca de foto en lib/tienda.ts");
+	// Cada <Picture> o <Image> de la página lleva un alt que no está vacío.
+	const imagenes = pagina.match(/<(?:Picture|Image|img)\b[\s\S]*?\/?>/g) ?? [];
+	assert.ok(imagenes.length >= 2, "la página tiene la foto del hero y la de los productos");
+	for (const img of imagenes) assert.match(img, /\balt=(?:"[^"\s][^"]*"|\{[^}\s][^}]*\})/, `sin alt: ${img}`);
+	// Cada producto apunta a una foto que existe, con un alt que dice algo.
+	for (const p of PRODUCTOS) {
+		assert.ok(existsSync(join(APP, "src/assets/tienda", p.foto)), `${p.id}: falta ${p.foto}`);
+		assert.ok(p.altFoto.trim().length > 10, `${p.id}: alt vacío`);
+	}
+	// Si hay una compilación, ninguna foto de /tienda sale sin alt (el logo del pie es decorativo: alt="").
+	const html = join(APP, "dist/client/tienda.html");
+	if (existsSync(html)) {
+		const imgs = (readFileSync(html, "utf8").match(/<img\b[^>]*>/g) ?? []).filter((i) => /\.jpg\b/.test(i));
+		assert.equal(imgs.length, 3, "las tres fotos están en el HTML");
+		for (const img of imgs) assert.match(img, /\balt="[^"\s][^"]*"/, `sin alt: ${img}`);
+	}
 });
 
 test("ningún dato del proveedor escrito a mano en la tienda", () => {
