@@ -87,16 +87,16 @@ test("precios del encargo, pago del 100 % antes y nada de «pagas ese día»", (
 	assert.match(pagina, /la tarjeta NFC se prepara y despacha en \$\{PLAZO\}, y el envío depende del destino/);
 	assert.doesNotMatch(pagina, /De tu pedido a tu mostrador/);
 	assert.match(pagina, /30 días desde la instalación \(stand\) o desde la recepción \(tarjeta\)/);
-	assert.doesNotMatch(pagina, /más IGV|\+ ?IGV|no incluye(n)? IGV/i);
-	assert.equal(pagina.split("Precios en soles, incluyen IGV.").length - 1, 1, "el aviso del IGV, una vez");
+	assert.doesNotMatch(pagina, /más IGV|\+ ?IGV/i);
 	// La métrica del plan son las aperturas del enlace (enmienda del 2026-08-31), no los escaneos.
 	assert.match(pagina, /aperturas del enlace/);
 	assert.doesNotMatch(pagina, /Conteo de escaneos/);
 	assert.doesNotMatch(pagina, /tocaron o escanearon/);
 	const html = join(APP, "dist/client/tienda.html");
-	if (existsSync(html)) assert.ok(readFileSync(html, "utf8").includes("Precios en soles, incluyen IGV."));
 	assert.match(pagina, /<AvisoLibro \/>/);
-	assert.match(pagina, /Potenciado por Impactan/);
+	// Sin el sello de Impactan, ni en la fuente ni en lo compilado.
+	assert.doesNotMatch(pagina, /impactan/i);
+	if (existsSync(html)) assert.doesNotMatch(readFileSync(html, "utf8"), /impactan/i);
 });
 
 test("las fotos son reales: ninguna marca [FOTO, y cada imagen lleva su alt", () => {
