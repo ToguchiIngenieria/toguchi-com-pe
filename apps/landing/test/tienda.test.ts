@@ -73,7 +73,11 @@ test("precios del encargo, pago del 100 % antes y nada de «pagas ese día»", (
 	assert.doesNotMatch(todo, /pagas ese d[ií]a/i);
 	assert.doesNotMatch(todo, /pago contra entrega|al instalar pagas|pagas al final/i);
 	assert.match(datos, /S\/79/);
-	assert.match(datos, /S\/29\.90 al mes sin permanencia/);
+	assert.match(datos, /S\/29\.90 al mes/);
+	// Las líneas de precio no hablan de permanencia; eso lo dice la pregunta frecuente.
+	for (const p of PRODUCTOS) assert.doesNotMatch(`${p.precio} ${p.precioDetalle}`, /permanencia/i, p.id);
+	assert.match(pagina, /Instalación S\/79 · Plan S\/29\.90 al mes<\/p>/);
+	assert.match(pagina, /a: "Sí, no hay permanencia\./);
 	assert.match(datos, /S\/39/);
 	assert.match(datos, /S\/25 al mes/);
 	assert.match(todo, /100 %/);

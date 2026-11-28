@@ -62,7 +62,7 @@ export const STAND = producto({
 		"Instalado y probado en tu local",
 	],
 	precio: "S/79",
-	precioDetalle: "instalado, más plan de S/29.90 al mes sin permanencia",
+	precioDetalle: "instalado, más plan de S/29.90 al mes",
 	boton: "Pedir el stand por WhatsApp",
 });
 
