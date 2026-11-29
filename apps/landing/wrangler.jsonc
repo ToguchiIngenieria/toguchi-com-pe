@@ -3,7 +3,9 @@
 	"compatibility_date": "2026-07-31",
 	"compatibility_flags": ["global_fetch_strictly_public"],
 	"name": "toguchi-landing",
-	"workers_dev": true,
+	// La landing quedaba accesible tambien en *.workers.dev, fuera de toguchi.com.pe
+	// (Katsumi, 2026-11-27).
+	"workers_dev": false,
 	// Una version subida sin desplegar tendria una direccion con los datos de produccion
 	// (Katsumi, 2026-11-25).
 	"preview_urls": false,
