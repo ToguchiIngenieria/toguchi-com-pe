@@ -3,9 +3,11 @@
  * planes dentro del Anexo B y su apartado de la Politica de privacidad.
  *
  * Viven aqui, y no escritos en las paginas, para que se publiquen solo a traves
- * del registro de secciones: cada funcion devuelve null mientras la tienda tenga
- * `activa: false`, y las paginas no muestran nada de ella. Las pruebas pasan un
- * registro con la tienda abierta para ver que entonces si aparece.
+ * del registro de secciones: cada funcion devuelve null si la tienda tiene
+ * `activa: false`, y entonces las paginas no muestran nada de ella. Desde su
+ * lanzamiento (T4) la tienda esta activa en el registro y sus textos se publican.
+ * Las pruebas pasan una copia del registro con la tienda cerrada para ver que
+ * entonces no aparece.
  *
  * Fuentes, y nada mas:
  * - _encargo/ENCARGO_TIENDA_2026-11-22.md, seccion T2, y la tarea T2 del
