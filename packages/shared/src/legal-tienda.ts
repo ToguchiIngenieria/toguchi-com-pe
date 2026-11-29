@@ -16,8 +16,8 @@
  * - decisiones de Katsumi de la tarea T4 (envio, medios de pago, IGV, plazos,
  *   garantia, cambios y devoluciones, plan obligatorio, plan de la tarjeta con el
  *   texto de /tienda, datos del pedido y su conservacion). La base legal es la del
- *   apartado 2.4 publicado («Si nos contratas»); el banco de datos queda
- *   [COMPLETAR], para el abogado.
+ *   apartado 2.4 publicado («Si nos contratas»), y el banco de datos es el
+ *   mismo de ese apartado: «Clientes», PJ-2026-6499.
  * - decisiones de Katsumi de la tarea T7: cancelar o dejar de pagar tienen el
  *   mismo efecto (B.6 y B.10); el telefono y la direccion se guardan como los datos
  *   de la pagina; y el termino «aperturas del enlace», no «escaneos» (enmienda del
@@ -252,7 +252,8 @@ export function privacidadTienda(secciones: readonly SeccionVenta[] = SECCIONES)
 			},
 			{
 				etiqueta: "Banco de datos:",
-				texto: "[COMPLETAR banco de datos en que se inscriben los pedidos de la tienda]",
+				// Literal e identico al banco Clientes de BANCOS en politica-de-privacidad.astro.
+				texto: "«Clientes», inscrito con el código PJ-2026-6499.",
 			},
 			{
 				etiqueta: "WhatsApp.",

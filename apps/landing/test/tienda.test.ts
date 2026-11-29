@@ -3,8 +3,8 @@
  *
  *     node --test apps/landing/test/tienda.test.ts
  *
- * El registro de @toguchi/shared no se toca: el caso `activa: true` usa una copia
- * del registro, solo dentro de la prueba.
+ * El registro de @toguchi/shared no se toca: la tienda esta abierta en el, y el
+ * caso `activa: false` usa una copia del registro, solo dentro de la prueba.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -21,18 +21,17 @@ const leer = (ruta: string) => readFileSync(join(APP, ruta), "utf8");
 const activaEn = (secciones: readonly SeccionVenta[]) => (id: string) => secciones.some((s) => s.id === id && s.activa);
 const aTienda = (href: string) => href === RUTA_TIENDA || href.startsWith(`${RUTA_TIENDA}/`) || href.startsWith(`${RUTA_TIENDA}#`);
 
-test("con la tienda en activa:false, la barra de la portada no lleva ningún enlace a /tienda", () => {
-	assert.equal(seccionTienda().activa, false, "la tienda sigue en activa:false en el registro");
-	assert.equal(enlacesNav(seccionActiva).filter((l) => aTienda(l.href)).length, 0);
+test("con la tienda abierta en el registro real, la barra lleva el enlace a /tienda, una vez", () => {
+	assert.equal(seccionTienda().activa, true, "la tienda está en activa:true en el registro");
+	assert.deepEqual(enlacesNav(seccionActiva).filter((l) => aTienda(l.href)), [{ href: RUTA_TIENDA, label: "Tienda" }]);
 });
 
-test("con activa:true (copia del registro, solo en la prueba), el enlace a /tienda sí aparece, una vez", () => {
-	const copia = SECCIONES.map((s) => (s.id === "tienda" ? { ...s, activa: true } : s));
-	const enlaces = enlacesNav(activaEn(copia));
-	assert.deepEqual(enlaces.filter((l) => aTienda(l.href)), [{ href: RUTA_TIENDA, label: "Tienda" }]);
-	// Los demás enlaces no cambian.
-	assert.deepEqual(enlaces.filter((l) => !aTienda(l.href)), [...enlacesNav(activaEn(SECCIONES))]);
-	assert.equal(seccionTienda().activa, false, "el registro real no cambió");
+test("con activa:false (copia del registro, solo en la prueba), el enlace a /tienda no aparece y los demás no cambian", () => {
+	const cerrada = SECCIONES.map((s) => (s.id === "tienda" ? { ...s, activa: false } : s));
+	const enlaces = enlacesNav(activaEn(cerrada));
+	assert.equal(enlaces.filter((l) => aTienda(l.href)).length, 0);
+	assert.deepEqual(enlaces, enlacesNav(seccionActiva).filter((l) => !aTienda(l.href)));
+	assert.equal(seccionTienda().activa, true, "el registro real no cambió");
 });
 
 test("la portada no enlaza a /tienda por ningún otro lado, y la barra decide con seccionActiva", () => {
@@ -45,9 +44,13 @@ test("la portada no enlaza a /tienda por ningún otro lado, y la barra decide co
 		...readdirSync(join(APP, "src/components")).map((f) => `src/components/${f}`),
 	];
 	for (const f of portada) assert.doesNotMatch(leer(f), /["'`(]\/tienda/, f);
-	// Si hay una compilación, el HTML de la portada tampoco.
+	// Si hay una compilación, el HTML de la portada lleva el enlace de la barra, y ninguno a otra parte de /tienda.
 	const dist = join(APP, "dist/client/index.html");
-	if (existsSync(dist)) assert.doesNotMatch(readFileSync(dist, "utf8"), /href="\/tienda/);
+	if (existsSync(dist)) {
+		const portadaHtml = readFileSync(dist, "utf8");
+		assert.match(portadaHtml, /href="\/tienda"/);
+		assert.doesNotMatch(portadaHtml, /href="\/tienda[/#]/);
+	}
 });
 
 test("los productos salen del registro, y cada botón lleva el número y el mensaje de su producto", () => {

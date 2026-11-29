@@ -222,18 +222,24 @@ test("los largos máximos se aplican en el servidor", () => {
 
 // ---------------------------------------------------------------- registro de secciones
 
-test("con la tienda en activa:false, sus productos no se aceptan ni se ofrecen", () => {
+test("con la tienda en activa:false (copia del registro), sus productos no se aceptan ni se ofrecen", () => {
 	const tienda = SECCIONES.find((s) => s.id === "tienda");
 	assert.ok(tienda, "el registro tiene la tienda");
-	assert.equal(tienda.activa, false);
+	// En el registro real la tienda esta abierta: se ofrece y se acepta.
+	assert.equal(tienda.activa, true);
+	assert.equal(opcionesLibro().some((g) => g.grupo === tienda.nombre), true);
+	for (const b of tienda.bienes) assert.equal(validarHoja(con({ bien: b.id }), validos).ok, true, b.id);
+	// Cerrada, solo en esta prueba: ni se ofrece ni se acepta.
+	const cerrada = SECCIONES.map((s) => (s.id === "tienda" ? { ...s, activa: false } : s));
+	const validosCerrada = new Set(bienesActivos(cerrada).map((b) => b.id));
 	for (const b of tienda.bienes) {
-		assert.equal(validos.has(b.id), false, b.id);
-		assert.equal(validarHoja(con({ bien: b.id }), validos).ok, false, b.id);
+		assert.equal(validosCerrada.has(b.id), false, b.id);
+		assert.equal(validarHoja(con({ bien: b.id }), validosCerrada).ok, false, b.id);
 	}
-	assert.equal(opcionesLibro().some((g) => g.grupo === tienda.nombre), false);
+	assert.equal(opcionesLibro(cerrada).some((g) => g.grupo === tienda.nombre), false);
 	// Mitad positiva: un bien de una sección activa sí se ofrece y se acepta.
-	assert.equal(opcionesLibro().some((g) => g.grupo === "Servicios de ingeniería"), true);
-	assert.equal(validos.has("instalaciones-electricas"), true);
+	assert.equal(opcionesLibro(cerrada).some((g) => g.grupo === "Servicios de ingeniería"), true);
+	assert.equal(validosCerrada.has("instalaciones-electricas"), true);
 });
 
 test("«Otro producto» y «Otro servicio» siempre están, para que nadie quede sin poder reclamar", () => {

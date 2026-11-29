@@ -1,16 +1,15 @@
 /**
- * La tienda no publica nada mientras este cerrada, y al abrirla aparece en los
- * tres sitios a la vez: el Anexo C y el B.10 de los Terminos, el apartado de la
- * Politica de privacidad y las opciones del Libro de Reclamaciones.
+ * La tienda esta abierta en el registro (`activa: true`, lanzamiento de la
+ * tienda) y aparece en los tres sitios a la vez: el Anexo C y el B.10 de los
+ * Terminos, el apartado de la Politica de privacidad y las opciones del Libro de
+ * Reclamaciones. Cerrada, no publica nada: eso se prueba con una copia del
+ * registro, solo dentro de esta prueba.
  *
  *     node --test apps/landing/test/legal-tienda.test.ts
- *
- * La tienda se abre SOLO dentro de esta prueba, con una copia del registro: en
- * el codigo sigue en `activa: false`.
  */
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import {
 	SECCIONES,
 	anexoTienda,
@@ -26,8 +25,10 @@ import {
 const TIENDA = SECCIONES.find((s) => s.id === "tienda")!;
 const IDS_BIENES = ["tienda-stand-resenas", "tienda-tarjeta-nfc"];
 
-/** El registro con la tienda abierta: una copia, solo para esta prueba. */
-const ABIERTA: readonly SeccionVenta[] = SECCIONES.map((s) => (s.id === "tienda" ? { ...s, activa: true } : s));
+/** El registro real: la tienda abierta. */
+const ABIERTA: readonly SeccionVenta[] = SECCIONES;
+/** El registro con la tienda cerrada: una copia, solo para esta prueba. */
+const CERRADA: readonly SeccionVenta[] = SECCIONES.map((s) => (s.id === "tienda" ? { ...s, activa: false } : s));
 
 const pagina = (nombre: string): string =>
 	readFileSync(new URL(`../src/pages/${nombre}.astro`, import.meta.url), "utf8");
@@ -35,24 +36,36 @@ const pagina = (nombre: string): string =>
 /** Frases que solo pueden venir de los textos de la tienda. */
 const SEÑALES = ["Shalom", "S/29.90", "S/25", "Anexo C", "chip NFC", "Pedidos de la tienda", "aperturas del enlace", "ficha de Google"];
 
-test("los ids y nombres de la tienda no cambian, y en el código sigue cerrada", () => {
+const MARCA = /\[(?:COMPLETAR|VERIFICAR)/;
+
+test("los ids y nombres de la tienda no cambian, y en el registro real está abierta", () => {
 	assert.equal(TIENDA.id, "tienda");
 	assert.equal(TIENDA.anclaTerminos, "tienda");
 	assert.deepEqual(
 		TIENDA.bienes.map((b) => b.id),
 		IDS_BIENES,
 	);
-	assert.equal(TIENDA.activa, false);
-	assert.equal(seccionActiva("tienda"), false);
+	assert.equal(TIENDA.activa, true);
+	assert.equal(seccionActiva("tienda"), true);
 });
 
-test("con activa:false, nada de la tienda aparece en los documentos ni en el libro", () => {
-	assert.equal(anexoTienda(), null);
-	assert.equal(planesTienda(), null);
-	assert.equal(notaFaltaPagoTienda(), null);
-	assert.equal(privacidadTienda(), null);
-	assert.equal(opcionesLibro().some((g) => g.grupo === TIENDA.nombre), false);
+test("con el registro real, los anexos y la privacidad de la tienda se publican en los documentos y en el libro", () => {
+	assert.ok(anexoTienda());
+	assert.ok(planesTienda());
+	assert.ok(notaFaltaPagoTienda());
+	assert.ok(privacidadTienda());
+	assert.ok(opcionesLibro().some((g) => g.grupo === TIENDA.nombre));
 	const ids = new Set(bienesActivos().map((b) => b.id));
+	for (const id of IDS_BIENES) assert.ok(ids.has(id), id);
+});
+
+test("con activa:false (copia, solo aquí), nada de la tienda aparece en los documentos ni en el libro", () => {
+	assert.equal(anexoTienda(CERRADA), null);
+	assert.equal(planesTienda(CERRADA), null);
+	assert.equal(notaFaltaPagoTienda(CERRADA), null);
+	assert.equal(privacidadTienda(CERRADA), null);
+	assert.equal(opcionesLibro(CERRADA).some((g) => g.grupo === TIENDA.nombre), false);
+	const ids = new Set(bienesActivos(CERRADA).map((b) => b.id));
 	for (const id of IDS_BIENES) assert.equal(ids.has(id), false, id);
 	// Las paginas no escriben nada de la tienda a mano: todo pasa por las funciones.
 	for (const nombre of ["terminos-y-condiciones", "politica-de-privacidad", "libro-de-reclamaciones"]) {
@@ -63,7 +76,7 @@ test("con activa:false, nada de la tienda aparece en los documentos ni en el lib
 	}
 });
 
-test("con activa:true (solo aquí), la tienda aparece en los documentos y en el libro", () => {
+test("con activa:true, la tienda aparece en los documentos y en el libro con sus textos", () => {
 	const anexo = anexoTienda(ABIERTA);
 	assert.ok(anexo);
 	assert.equal(anexo.id, "tienda");
@@ -123,18 +136,58 @@ test("con activa:true (solo aquí), la tienda aparece en los documentos y en el 
 	for (const id of IDS_BIENES) assert.ok(ids.has(id), id);
 });
 
-test("lo que Katsumi no decidió queda marcado, no inventado; lo que decidió ya no lleva marca", () => {
+test("los textos de la tienda ya no llevan ninguna marca, y el banco de datos es «Clientes», como en la política", () => {
 	const todo = JSON.stringify([
 		anexoTienda(ABIERTA),
 		planesTienda(ABIERTA),
 		notaFaltaPagoTienda(ABIERTA),
 		privacidadTienda(ABIERTA),
 	]);
-	// Lo único pendiente: el banco de datos, para el abogado.
-	assert.deepEqual(todo.match(/\[(COMPLETAR|VERIFICAR)[^\]]*\]/g), [
-		"[COMPLETAR banco de datos en que se inscriben los pedidos de la tienda]",
-	]);
+	assert.doesNotMatch(todo, MARCA);
 	assert.equal(todo.includes("Shalom"), false);
+	const banco = privacidadTienda(ABIERTA)!.items.find((i) => i.etiqueta === "Banco de datos:");
+	assert.equal(banco?.texto, "«Clientes», inscrito con el código PJ-2026-6499.");
+	// Idéntico a BANCOS.clientes de la política (constante local, no importable).
+	const politica = pagina("politica-de-privacidad");
+	assert.match(politica, /clientes: \{ nombre: "Clientes", codigo: "PJ-2026-6499" \}/);
+});
+
+test("nada de lo que publica la tienda lleva [COMPLETAR ni [VERIFICAR", () => {
+	const leer = (ruta: string) => readFileSync(new URL(ruta, import.meta.url), "utf8");
+	assert.doesNotMatch(leer("../src/pages/tienda.astro"), MARCA, "tienda.astro");
+	assert.doesNotMatch(leer("../src/lib/tienda.ts"), MARCA, "lib/tienda.ts");
+	// Los textos de legal-tienda.ts (no sus comentarios): lo que devuelven sus funciones.
+	const textos = JSON.stringify([anexoTienda(), planesTienda(), notaFaltaPagoTienda(), privacidadTienda()]);
+	assert.doesNotMatch(textos, MARCA, "legal-tienda.ts");
+	// Y lo compilado, si hay una compilación: /tienda entera, y las partes de la tienda en términos y privacidad.
+	const dist = (nombre: string) => new URL(`../dist/client/${nombre}.html`, import.meta.url);
+	/** Desde `desde` hasta el siguiente id="…" (el de la sección que sigue). */
+	const tramo = (html: string, desde: string): string => {
+		const i = html.indexOf(desde);
+		assert.ok(i >= 0, `falta ${desde}`);
+		const fin = html.indexOf(' id="', i + desde.length);
+		return html.slice(i, fin < 0 ? undefined : fin);
+	};
+	if (existsSync(dist("tienda"))) assert.doesNotMatch(leer("../dist/client/tienda.html"), MARCA, "tienda.html");
+	if (existsSync(dist("terminos-y-condiciones"))) {
+		const html = leer("../dist/client/terminos-y-condiciones.html");
+		const anexoC = tramo(html, 'id="tienda"');
+		assert.ok(anexoC.includes("Anexo C"));
+		assert.doesNotMatch(anexoC, MARCA, "Anexo C compilado");
+		const b10 = html.slice(html.indexOf("B.10. Planes de la tienda"), html.indexOf('id="tienda"'));
+		assert.ok(b10.includes("S/29.90"));
+		assert.doesNotMatch(b10, MARCA, "B.10 compilado");
+		const nota = notaFaltaPagoTienda()!;
+		const i = html.indexOf(nota.slice(0, 60));
+		assert.ok(i >= 0, "la nota de B.6 está en el HTML");
+		assert.doesNotMatch(html.slice(i, i + nota.length + 200), MARCA, "nota de B.6 compilada");
+	}
+	if (existsSync(dist("politica-de-privacidad"))) {
+		const apartado = tramo(leer("../dist/client/politica-de-privacidad.html"), 'id="tienda"');
+		assert.ok(apartado.includes("Pedidos de la tienda"));
+		assert.ok(apartado.includes("PJ-2026-6499"));
+		assert.doesNotMatch(apartado, MARCA, "privacidad compilada");
+	}
 });
 
 test("el conteo se llama «aperturas del enlace» en todos los textos de la tienda, y ninguno dice «escaneo»", () => {

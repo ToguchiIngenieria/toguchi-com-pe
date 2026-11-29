@@ -184,16 +184,19 @@ test("la hoja de las 00:00 de Lima del 1 de enero es la primera de su año", asy
 	assert.equal(despues.cuerpo.numero, "00001-2027");
 });
 
-test("todo bien activo se registra con su nombre y su casilla, y uno de una sección cerrada no", async () => {
-	for (const b of bienesActivos()) {
+test("todo bien activo se registra con su nombre y su casilla, y uno que no está en el registro no", async () => {
+	// La tienda esta abierta: sus productos estan entre los activos y se registran.
+	const activos = bienesActivos();
+	for (const b of SECCIONES.find((s) => s.id === "tienda")!.bienes) assert.ok(activos.some((x) => x.id === b.id), b.id);
+	for (const b of activos) {
 		const { cuerpo } = await enviar({ bien: b.id });
 		const f = await fila(cuerpo.numero);
 		assert.deepEqual([f.bien, f.bien_nombre, f.bien_tipo], [b.id, b.nombre, b.tipo]);
 	}
 	const antes = await estado();
-	for (const b of SECCIONES.find((s) => s.id === "tienda")!.bienes) {
-		const r = await enviar({ bien: b.id });
-		assert.equal(r.status, 400, b.id);
+	for (const id of ["tienda-inexistente", "otro"]) {
+		const r = await enviar({ bien: id });
+		assert.equal(r.status, 400, id);
 		assert.ok(r.cuerpo.errores?.bien);
 	}
 	assert.deepEqual(await estado(), antes);

@@ -56,9 +56,9 @@ export const SECCIONES: readonly SeccionVenta[] = [
 		id: "tienda",
 		nombre: "Tienda TOGUCHI",
 		anclaTerminos: "tienda",
-		// Sus textos legales estan en legal-tienda.ts. No se publica nada suyo hasta
-		// que Katsumi la abra.
-		activa: false,
+		// Sus textos legales estan en legal-tienda.ts. Abierta por Katsumi para el
+		// lanzamiento de la tienda: se publica en los tres documentos y en la barra.
+		activa: true,
 		// Nombres comerciales: decision de Katsumi, 2026-11-23, tomados del diseño.
 		bienes: [
 			{ id: "tienda-stand-resenas", nombre: "Stand NFC de reseñas", tipo: "producto" },

@@ -3,10 +3,10 @@
  *
  * Los ids y los nombres de los productos salen del registro SECCIONES de
  * @toguchi/shared (la seccion `tienda`). Se lee el registro entero, no
- * `seccionesActivas()`: la tienda esta en `activa: false` y la pagina existe igual.
+ * `seccionesActivas()`: la pagina existe aunque la tienda se cierre.
  *
  * Precios, plazo y envios: encargo de la tienda, decisiones de Katsumi del
- * 2026-11-25. Lo que no esta decidido va como [COMPLETAR]; no se inventa.
+ * 2026-11-25. Lo que no esta decidido no se inventa.
  */
 import { SECCIONES, type Bien, type SeccionVenta } from "@toguchi/shared";
 
