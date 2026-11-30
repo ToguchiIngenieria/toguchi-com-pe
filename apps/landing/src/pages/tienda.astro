@@ -18,7 +18,7 @@ import { Picture } from "astro:assets";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import fotoHero from "../assets/tienda/stand-mano-real_4x5.jpg";
 import AvisoLibro from "@toguchi/shared/AvisoLibro.astro";
-import { PAGO, PLAZO, PRODUCTOS, STAND } from "../lib/tienda.ts";
+import { PAGO, PLAZO, PRODUCTOS, STAND, TARJETA } from "../lib/tienda.ts";
 import { RUTA_TIENDA } from "../lib/navegacion.ts";
 
 const fotos = import.meta.glob<{ default: ImageMetadata }>("../assets/tienda/*.jpg", { eager: true });
@@ -46,7 +46,22 @@ const cubre = [
 	{ t: "Reporte mensual", d: "Un resumen de uso cada mes, directo a tu WhatsApp o correo." },
 ];
 
-const preguntas = [
+/** Demo pública de la tarjeta NFC. */
+const DEMO_TARJETA = "https://toguchi.com.pe/tarjeta";
+
+/** «Tu plan trabaja cada mes»: solo lo que ya dicen la página y los Términos (B.10). */
+const trabaja = [
+	{ t: "Tarjeta: tu página sigue viva", d: "Si cambian tus datos, los actualizamos. El cambio va incluido en tu plan." },
+	{ t: "Stand: tu enlace sigue al día", d: "Si cambias de local o de ficha de Google, lo redirigimos sin fabricar otra pieza." },
+	{ t: "Stand: tu reporte mensual", d: "Cada mes, por WhatsApp o por correo, cuántas veces se abrió el enlace de tu stand." },
+];
+
+/**
+ * Preguntas frecuentes. Una respuesta vacía significa que falta una decisión o un
+ * dato que no está escrito en la página ni en los Términos: no se inventa, y la
+ * pregunta no se muestra hasta que Katsumi la complete.
+ */
+const preguntas: { q: string; a: string; enlace?: string }[] = [
 	{
 		q: "¿Mi cliente necesita instalar una aplicación?",
 		a: "No. En teléfonos con NFC basta acercarlo al stand. En los demás, se escanea el código QR con la cámara.",
@@ -75,7 +90,23 @@ const preguntas = [
 		q: "¿Emiten comprobante?",
 		a: "Sí, boleta o factura electrónica a nombre de tu negocio.",
 	},
+	{
+		q: "¿Puedo verlo funcionando antes de comprar?",
+		a: "Sí. Abre toguchi.com.pe/tarjeta y mira una tarjeta real funcionando.",
+		enlace: DEMO_TARJETA,
+	},
+	{
+		// Sin costo ni plazo de reposición escritos: decisión de negocio pendiente.
+		q: "¿Qué pasa si pierdo mi tarjeta o me la roban?",
+		a: "",
+	},
+	{
+		// Sin dato escrito de qué modelos de iPhone leen NFC: pendiente.
+		q: "¿Funciona con iPhone?",
+		a: "",
+	},
 ];
+const preguntasVisibles = preguntas.filter((f) => f.a.trim() !== "");
 ---
 
 <BaseLayout
@@ -157,6 +188,15 @@ const preguntas = [
 							data-producto={p.id}
 							class="rounded-md bg-primary px-6 py-3 text-center text-base font-semibold text-darker transition-opacity hover:opacity-90"
 						>{p.boton}</a>
+							{p.id === TARJETA.id && (
+								<a
+									href={DEMO_TARJETA}
+									target="_blank"
+									rel="noopener"
+									data-demo={p.id}
+									class="text-center text-sm font-medium text-primary underline underline-offset-4 hover:opacity-80"
+								>Mira una tarjeta real funcionando</a>
+							)}
 					</article>
 				))}
 			</div>
@@ -209,13 +249,33 @@ const preguntas = [
 		</div>
 	</section>
 
+	{/* Tu plan trabaja cada mes */}
+	<section id="plan-cada-mes" class="scroll-mt-20 bg-dark">
+		<div class="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
+			<h2 class="text-2xl font-bold tracking-tight sm:text-3xl">Tu plan trabaja cada mes</h2>
+			<p class="mt-4 max-w-2xl text-silver">
+				Lo que se paga una sola vez se queda como el día que lo recibes. Con el plan, tu tarjeta y tu stand siguen al día
+				mientras tu negocio cambia.
+			</p>
+			<ul class="mt-8 grid gap-6 md:grid-cols-3">
+				{trabaja.map((c) => (
+					<li class="flex flex-col gap-2 rounded-xl border border-white/10 bg-darker p-5">
+						<p class="font-semibold">{c.t}</p>
+						<p class="text-silver">{c.d}</p>
+					</li>
+				))}
+			</ul>
+			<p class="mt-8 font-semibold">Lo cancelas cuando quieras, sin penalidad.</p>
+		</div>
+	</section>
+
 	{/* Preguntas frecuentes */}
 	<section id="preguntas" class="scroll-mt-20 bg-darker">
 		<div class="mx-auto max-w-4xl px-4 py-20 sm:px-6">
 			<p class="mb-3 text-sm font-semibold uppercase tracking-[0.2em] text-primary">Preguntas frecuentes</p>
 			<h2 class="text-3xl font-bold tracking-tight sm:text-4xl">Lo que suelen preguntarnos</h2>
 			<div class="mt-12 border-t border-white/10">
-				{preguntas.map((f) => (
+				{preguntasVisibles.map((f) => (
 					<details class="group border-b border-white/10">
 						<summary class="flex cursor-pointer items-center justify-between gap-4 py-5 text-[15px] font-medium text-white transition-colors hover:text-primary">
 							{f.q}
@@ -224,7 +284,15 @@ const preguntas = [
 								<line x1="5" y1="12" x2="19" y2="12"></line>
 							</svg>
 						</summary>
-						<p class="pb-5 pr-8 text-[15px] leading-relaxed text-silver">{f.a}</p>
+						<p class="pb-5 pr-8 text-[15px] leading-relaxed text-silver">
+							{f.a}
+							{f.enlace && (
+								<>
+									{" "}
+									<a href={f.enlace} target="_blank" rel="noopener" class="text-primary underline underline-offset-4">Ver la tarjeta</a>
+								</>
+							)}
+						</p>
 					</details>
 				))}
 			</div>
