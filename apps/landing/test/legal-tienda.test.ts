@@ -34,7 +34,7 @@ const pagina = (nombre: string): string =>
 	readFileSync(new URL(`../src/pages/${nombre}.astro`, import.meta.url), "utf8");
 
 /** Frases que solo pueden venir de los textos de la tienda. */
-const SEÑALES = ["Shalom", "S/29.90", "S/25", "Anexo C", "chip NFC", "Pedidos de la tienda", "aperturas del enlace", "ficha de Google"];
+const SEÑALES = ["Shalom", "S/29.90", "Anexo C", "chip NFC", "Pedidos de la tienda", "aperturas del enlace", "ficha de Google"];
 
 const MARCA = /\[(?:COMPLETAR|VERIFICAR)/;
 
@@ -99,7 +99,6 @@ test("con activa:true, la tienda aparece en los documentos y en el libro con sus
 	const planes = JSON.stringify(planesTienda(ABIERTA));
 	for (const s of [
 		"S/29.90 al mes",
-		"S/25 al mes",
 		"obligatorio",
 		"sin penalidad",
 		"Google Maps",

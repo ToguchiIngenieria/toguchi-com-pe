@@ -78,7 +78,7 @@ export const TARJETA = producto({
 		"Al tocarla abre lo que elijas: tu WhatsApp, tu correo, tu landing o tus redes sociales",
 	],
 	precio: "S/39",
-	precioDetalle: "más S/25 al mes",
+	precioDetalle: "más S/29.90 al mes",
 	boton: "Pedir la tarjeta por WhatsApp",
 });
 

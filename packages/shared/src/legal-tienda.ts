@@ -203,7 +203,7 @@ export function planesTienda(secciones: readonly SeccionVenta[] = SECCIONES): Ap
 							"Mantiene el enlace del stand funcionando: si cambias de local o de ficha de Google, lo redirigimos sin fabricar otra pieza. Incluye el conteo de aperturas del enlace, para que sepas cuántas veces se abrió el enlace de tu stand, y un reporte de uso cada mes, por WhatsApp o por correo.",
 					},
 					{
-						etiqueta: "Plan de la tarjeta NFC: S/25 al mes.",
+						etiqueta: "Plan de la tarjeta NFC: S/29.90 al mes.",
 						texto:
 							"Tu tarjeta digital en toguchi.com.pe con tu foto, nombre, cargo y logo; botón para guardar tu contacto; WhatsApp, llamada, correo, web y tus redes sociales; tu ubicación en Google Maps. Si cambian tus datos, los actualizamos.",
 					},

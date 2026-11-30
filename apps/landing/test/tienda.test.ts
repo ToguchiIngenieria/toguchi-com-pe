@@ -82,7 +82,7 @@ test("precios del encargo, pago del 100 % antes y nada de «pagas ese día»", (
 	assert.match(pagina, /Instalación S\/79 · Plan S\/29\.90 al mes<\/p>/);
 	assert.match(pagina, /a: "Sí, no hay permanencia\./);
 	assert.match(datos, /S\/39/);
-	assert.match(datos, /S\/25 al mes/);
+	assert.match(datos, /más S\/29\.90 al mes/);
 	assert.match(todo, /100 %/);
 	assert.match(datos, /3 días hábiles desde el pago/);
 	assert.match(pagina, /Enviamos a Lima y provincias\. El costo depende del destino y del proveedor de envío; te lo confirmamos por WhatsApp antes de que pagues\./);
