@@ -45,7 +45,7 @@ export interface ProductoTienda {
 
 function producto(p: Omit<ProductoTienda, "nombre" | "mensaje" | "whatsapp">): ProductoTienda {
 	const { nombre } = bien(p.id);
-	const mensaje = `Hola, quiero pedir el producto «${nombre}» de la Tienda TOGUCHI (${p.precio} ${p.precioDetalle}).`;
+	const mensaje = `Hola, quiero pedir «${nombre}» de la Tienda TOGUCHI: ${p.precio} ${p.precioDetalle}. ¿Qué necesitas de mí para empezar?`;
 	return { ...p, nombre, mensaje, whatsapp: enlaceWhatsApp(mensaje) };
 }
 

@@ -65,6 +65,11 @@ test("los productos salen del registro, y cada botón lleva el número y el mens
 		assert.equal(texto, p.mensaje);
 		assert.ok(texto.includes(p.nombre), `${p.id}: el mensaje nombra su producto`);
 		assert.ok(texto.includes(p.precio), `${p.id}: el mensaje lleva su precio`);
+		assert.ok(texto.includes("S/29.90 al mes"), `${p.id}: el mensaje lleva el plan mensual`);
+		assert.ok(texto.trimEnd().endsWith("?"), `${p.id}: el mensaje cierra con una pregunta`);
+		const cifras = texto.match(/S\/\s?\d+(?:[.,]\d+)?/g) ?? [];
+		assert.ok(cifras.length >= 2, `${p.id}: el mensaje lleva el precio y el plan`);
+		for (const c of cifras) assert.ok(c === p.precio || c === "S/29.90", `${p.id}: cifra ajena en el mensaje: ${c}`);
 	}
 	assert.notEqual(PRODUCTOS[0].mensaje, PRODUCTOS[1].mensaje);
 });
