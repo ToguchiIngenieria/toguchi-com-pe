@@ -18,7 +18,7 @@ import { Picture } from "astro:assets";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import fotoHero from "../assets/tienda/stand-mano-real_4x5.jpg";
 import AvisoLibro from "@toguchi/shared/AvisoLibro.astro";
-import { PAGO, PLAZO, PRODUCTOS, STAND, TARJETA } from "../lib/tienda.ts";
+import { PAGO, PLAN_ANUAL, PLAN_TARJETA, PLAZO, PRODUCTOS, REPOSICION, STAND, TARJETA } from "../lib/tienda.ts";
 import { RUTA_TIENDA } from "../lib/navegacion.ts";
 
 const fotos = import.meta.glob<{ default: ImageMetadata }>("../assets/tienda/*.jpg", { eager: true });
@@ -96,9 +96,8 @@ const preguntas: { q: string; a: string; enlace?: string }[] = [
 		enlace: DEMO_TARJETA,
 	},
 	{
-		// Sin costo ni plazo de reposición escritos: decisión de negocio pendiente.
 		q: "¿Qué pasa si pierdo mi tarjeta o me la roban?",
-		a: "",
+		a: `${REPOSICION}`,
 	},
 	{
 		// Sin dato escrito de qué modelos de iPhone leen NFC: pendiente.
@@ -266,6 +265,27 @@ const preguntasVisibles = preguntas.filter((f) => f.a.trim() !== "");
 				))}
 			</ul>
 			<p class="mt-8 font-semibold">Lo cancelas cuando quieras, sin penalidad.</p>
+		</div>
+	</section>
+
+	{/* Plan de la tarjeta NFC y plan anual */}
+	<section id="plan-tarjeta" class="scroll-mt-20 bg-dark">
+		<div class="mx-auto max-w-6xl px-4 pb-20 sm:px-6">
+			<h2 class="text-2xl font-bold tracking-tight sm:text-3xl">
+				Plan de la tarjeta NFC: {PLAN_TARJETA.precio} {PLAN_TARJETA.detalle}
+			</h2>
+			<ul class="mt-8 grid gap-6 md:grid-cols-2">
+				{PLAN_TARJETA.incluye.map((c) => (
+					<li class="flex flex-col gap-2 rounded-xl border border-white/10 bg-darker p-5">
+						<p class="font-semibold">{c.t}</p>
+						<p class="text-silver">{c.d}</p>
+					</li>
+				))}
+			</ul>
+			<div class="mt-8 flex flex-col gap-2 rounded-xl border border-primary/40 bg-darker p-6">
+				<p class="text-xl font-bold">Plan anual: {PLAN_ANUAL.precio} {PLAN_ANUAL.detalle}</p>
+				<p class="text-silver">{PLAN_ANUAL.cancelacion}</p>
+			</div>
 		</div>
 	</section>
 

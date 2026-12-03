@@ -81,8 +81,8 @@ test("las preguntas con respuesta vacía no se muestran", () => {
 	assert.doesNotMatch(pagina, /\{preguntas\.map\(/);
 });
 
-test("ninguna cifra S/ fuera de S/79, S/39 y S/29.90", () => {
-	const permitidas = new Set(["S/79", "S/39", "S/29.90"]);
+test("ninguna cifra S/ fuera de S/79, S/39, S/29.90 y S/299", () => {
+	const permitidas = new Set(["S/79", "S/39", "S/29.90", "S/299"]);
 	for (const m of pagina.matchAll(/S\/\s*[\d.,]+\d/g)) {
 		assert.ok(permitidas.has(m[0].replace(/\s/g, "")), `cifra no permitida: ${m[0]}`);
 	}
