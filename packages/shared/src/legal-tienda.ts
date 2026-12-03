@@ -205,14 +205,23 @@ export function planesTienda(secciones: readonly SeccionVenta[] = SECCIONES): Ap
 					{
 						etiqueta: "Plan de la tarjeta NFC: S/29.90 al mes.",
 						texto:
-							"Tu tarjeta digital en toguchi.com.pe con tu foto, nombre, cargo y logo; botón para guardar tu contacto; WhatsApp, llamada, correo, web y tus redes sociales; tu ubicación en Google Maps. Si cambian tus datos, los actualizamos.",
+							"Tu tarjeta digital en toguchi.com.pe con tu foto, nombre, cargo y logo; botón para guardar tu contacto; WhatsApp, llamada, correo, web y tus redes sociales; tu ubicación en Google Maps. Si cambian tus datos, los actualizamos. Incluye un reporte mensual de las aperturas del enlace de tu tarjeta y el conteo de contactos guardados, es decir, cuántas veces se tocó el botón de guardar contacto. Incluye también una (1) reposición de la tarjeta al año sin costo, con el envío a cargo del cliente, y hasta dos (2) cambios de destino al mes.",
 					},
 				],
 			},
-			{ parrafo: "Los precios de los planes están en soles e incluyen el IGV." },
 			{
 				parrafo:
-					"El plan es obligatorio al comprar el producto, pero no tiene permanencia: lo cancelas cuando quieras, sin penalidad, avisándonos por escrito antes del siguiente cobro. El stand es tuyo desde el primer día.",
+					"Plan anual: S/299 (equivale a dos meses libres), para el stand NFC de reseñas o para la tarjeta NFC. Cada plan conserva sus coberturas; el anual solo suma la opción de pagar el año de una vez.",
+			},
+			{ parrafo: "Los precios de los planes están en soles e incluyen el IGV." },
+			{ parrafo: "Estos planes rigen desde su publicación." },
+			{
+				parrafo:
+					"El plan es obligatorio al comprar el producto. El plan mensual no tiene permanencia: lo cancelas cuando quieras, sin penalidad, avisándonos por escrito antes del siguiente cobro. El stand es tuyo desde el primer día.",
+			},
+			{
+				parrafo:
+					"Si cancelas el plan anual antes de terminar el año, te devolvemos lo no usado, y los meses usados se cobran a S/29.90 cada uno. Esta cláusula prevalece sobre B.7.",
 			},
 			{
 				parrafo:
@@ -229,6 +238,16 @@ export function planesTienda(secciones: readonly SeccionVenta[] = SECCIONES): Ap
 export function notaFaltaPagoTienda(secciones: readonly SeccionVenta[] = SECCIONES): string | null {
 	if (!tienda(secciones)) return null;
 	return "En los planes de la tienda pasa lo mismo si cancelas el plan: tu stand o tu tarjeta siguen abriendo un destino fijo —tu ficha de Google o tu WhatsApp—, pero pierdes la página, los cambios y los reportes (B.10).";
+}
+
+/**
+ * Ejemplo que se suma a la salvedad de B.7 (Baja): el plan anual de la tienda
+ * devuelve lo no usado, y por eso el anexo del producto prevalece sobre B.7.
+ * Null con la tienda cerrada.
+ */
+export function notaBajaTienda(secciones: readonly SeccionVenta[] = SECCIONES): string | null {
+	if (!tienda(secciones)) return null;
+	return "Por ejemplo, el plan anual de la Tienda (B.10), que devuelve lo no usado y cobra los meses usados a S/29.90.";
 }
 
 /** Apartado de la Politica de privacidad. Null con la tienda cerrada. */
@@ -265,7 +284,12 @@ export function privacidadTienda(secciones: readonly SeccionVenta[] = SECCIONES)
 			{
 				etiqueta: "Aperturas del enlace.",
 				texto:
-					"El plan del stand cuenta las aperturas del enlace de tu stand para tu reporte mensual. Por cada apertura registramos el código, la fecha y la hora, el tipo de dispositivo, el sistema operativo, el país y la ciudad aproximados y el dominio de origen. No registramos la dirección IP ni datos que identifiquen a la persona que abre el enlace.",
+					"Los planes del stand y de la tarjeta cuentan las aperturas del enlace de tu stand o de tu tarjeta para tu reporte mensual. Por cada apertura registramos el código, la fecha y la hora, el tipo de dispositivo, el sistema operativo, el país y la ciudad aproximados y el dominio de origen. No registramos la dirección IP ni datos que identifiquen a la persona que abre el enlace.",
+			},
+			{
+				etiqueta: "Contactos guardados.",
+				texto:
+					"El plan de la tarjeta cuenta cuántas veces se toca el botón de guardar contacto de tu tarjeta, para tu reporte mensual. Por cada toque registramos los mismos datos que por cada apertura del enlace: el código, la fecha y la hora, el tipo de dispositivo, el sistema operativo, el país y la ciudad aproximados y el dominio de origen. No registramos la dirección IP ni datos que identifiquen a la persona que toca el botón.",
 			},
 			{
 				etiqueta: "Cuánto tiempo.",
