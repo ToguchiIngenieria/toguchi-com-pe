@@ -121,5 +121,5 @@ export const PLAN_ANUAL = {
 export const REPOSICION =
 	"Tu plan incluye 1 reposición al año sin costo; el envío corre por tu cuenta. Escríbenos por WhatsApp y la preparamos.";
 
-export const PLAZO ="3 días hábiles desde el pago";
+export const PLAZO = "3 días hábiles desde el pago";
 export const PAGO = "Pagas el 100 % antes de iniciar";
