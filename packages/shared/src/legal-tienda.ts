@@ -209,15 +209,19 @@ export function planesTienda(secciones: readonly SeccionVenta[] = SECCIONES): Ap
 					},
 				],
 			},
-				{
-					parrafo:
-						"Plan anual de la tarjeta NFC: S/299 (equivale a dos meses libres). Si cancelas el plan anual, te devolvemos lo no usado, cobrando los meses usados a S/29.90 cada uno.",
-				},
-				{ parrafo: "Los precios de los planes están en soles e incluyen el IGV." },
-				{ parrafo: "Estos planes rigen desde su publicación." },
 			{
 				parrafo:
-					"El plan es obligatorio al comprar el producto, pero no tiene permanencia: lo cancelas cuando quieras, sin penalidad, avisándonos por escrito antes del siguiente cobro. El stand es tuyo desde el primer día.",
+					"Plan anual: S/299 (equivale a dos meses libres), para el stand NFC de reseñas o para la tarjeta NFC. Cada plan conserva sus coberturas; el anual solo suma la opción de pagar el año de una vez.",
+			},
+			{ parrafo: "Los precios de los planes están en soles e incluyen el IGV." },
+			{ parrafo: "Estos planes rigen desde su publicación." },
+			{
+				parrafo:
+					"El plan es obligatorio al comprar el producto. El plan mensual no tiene permanencia: lo cancelas cuando quieras, sin penalidad, avisándonos por escrito antes del siguiente cobro. El stand es tuyo desde el primer día.",
+			},
+			{
+				parrafo:
+					"Si cancelas el plan anual antes de terminar el año, te devolvemos lo no usado, y los meses usados se cobran a S/29.90 cada uno.",
 			},
 			{
 				parrafo:

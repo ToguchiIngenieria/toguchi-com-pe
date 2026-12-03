@@ -108,6 +108,15 @@ test("con activa:true, la tienda aparece en los documentos y en el libro con sus
 	]) {
 		assert.ok(planes.includes(s), `falta «${s}» en los planes`);
 	}
+	// El plan anual vale para el stand y la tarjeta, y «sin penalidad» es solo del mensual.
+	const parrafos = (planesTienda(ABIERTA)?.bloques ?? []).flatMap((b) => ("parrafo" in b ? [JSON.stringify(b.parrafo)] : []));
+	const anual = parrafos.filter((p) => p.includes("anual"));
+	assert.ok(anual.some((p) => p.includes("S/299") && p.includes("stand") && p.includes("tarjeta")), "anual: stand y tarjeta");
+	assert.ok(anual.some((p) => p.includes("te devolvemos lo no usado") && p.includes("S/29.90")), "anual: devolución");
+	for (const p of anual) {
+		assert.doesNotMatch(p, /sin penalidad|cuando quieras|no tiene permanencia/, "el anual no es «sin penalidad»");
+	}
+	assert.ok(parrafos.some((p) => p.includes("plan mensual no tiene permanencia") && p.includes("sin penalidad")));
 
 	const privacidad = privacidadTienda(ABIERTA);
 	assert.ok(privacidad);
