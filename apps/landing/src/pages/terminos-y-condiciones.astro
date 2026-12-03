@@ -37,7 +37,7 @@ import BaseLayout from "../layouts/BaseLayout.astro";
 // node_modules apunta al checkout principal, y el paquete no tendria estos
 // modulos nuevos hasta fusionarse.
 import ApartadoLegal from "../../../../packages/shared/src/ApartadoLegal.astro";
-import { anexoTienda, notaFaltaPagoTienda, planesTienda } from "../../../../packages/shared/src/legal-tienda.ts";
+import { anexoTienda, notaBajaTienda, notaFaltaPagoTienda, planesTienda } from "../../../../packages/shared/src/legal-tienda.ts";
 import { PROVEEDOR, RUTAS_LEGALES, SECCIONES, seccionActiva } from "@toguchi/shared";
 
 const ACTUALIZADOS = "25 de noviembre de 2026";
@@ -46,6 +46,7 @@ const servicios = seccionActiva("servicios");
 const anexoC = anexoTienda();
 const planesB = planesTienda();
 const notaB6 = notaFaltaPagoTienda();
+const notaB7 = notaBajaTienda();
 const listaServicios = SECCIONES.find((s) => s.id === "servicios")?.bienes ?? [];
 ---
 
@@ -287,6 +288,7 @@ const listaServicios = SECCIONES.find((s) => s.id === "servicios")?.bienes ?? []
 				<p>
 					Puedes darte de baja en cualquier momento, avisándonos por escrito antes del inicio del siguiente periodo, sin penalidad,
 					salvo una permanencia pactada por escrito. No se devuelve el periodo en curso ya cobrado ni el pago inicial.
+					Lo que disponga el anexo de cada producto prevalece sobre este apartado B.7.{notaB7 && ` ${notaB7}`}
 				</p>
 
 				<h3>B.8. Si dejamos de prestar el servicio</h3>

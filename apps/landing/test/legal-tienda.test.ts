@@ -16,6 +16,7 @@ import {
 	bienesActivos,
 	notaFaltaPagoTienda,
 	opcionesLibro,
+	notaBajaTienda,
 	planesTienda,
 	privacidadTienda,
 	seccionActiva,
@@ -63,6 +64,7 @@ test("con activa:false (copia, solo aquí), nada de la tienda aparece en los doc
 	assert.equal(anexoTienda(CERRADA), null);
 	assert.equal(planesTienda(CERRADA), null);
 	assert.equal(notaFaltaPagoTienda(CERRADA), null);
+	assert.equal(notaBajaTienda(CERRADA), null);
 	assert.equal(privacidadTienda(CERRADA), null);
 	assert.equal(opcionesLibro(CERRADA).some((g) => g.grupo === TIENDA.nombre), false);
 	const ids = new Set(bienesActivos(CERRADA).map((b) => b.id));
@@ -117,6 +119,9 @@ test("con activa:true, la tienda aparece en los documentos y en el libro con sus
 		assert.doesNotMatch(p, /sin penalidad|cuando quieras|no tiene permanencia/, "el anual no es «sin penalidad»");
 	}
 	assert.ok(parrafos.some((p) => p.includes("plan mensual no tiene permanencia") && p.includes("sin penalidad")));
+	assert.ok(anual.some((p) => p.includes("prevalece sobre B.7")), "la cancelación del anual prevalece sobre B.7");
+	assert.ok(notaBajaTienda(ABIERTA)?.includes("S/29.90"), "B.7: ejemplo del plan anual");
+	assert.ok(pagina("terminos-y-condiciones").includes("prevalece sobre este apartado B.7"), "B.7: salvedad en la página");
 
 	const privacidad = privacidadTienda(ABIERTA);
 	assert.ok(privacidad);

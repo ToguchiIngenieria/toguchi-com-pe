@@ -221,7 +221,7 @@ export function planesTienda(secciones: readonly SeccionVenta[] = SECCIONES): Ap
 			},
 			{
 				parrafo:
-					"Si cancelas el plan anual antes de terminar el año, te devolvemos lo no usado, y los meses usados se cobran a S/29.90 cada uno.",
+					"Si cancelas el plan anual antes de terminar el año, te devolvemos lo no usado, y los meses usados se cobran a S/29.90 cada uno. Esta cláusula prevalece sobre B.7.",
 			},
 			{
 				parrafo:
@@ -238,6 +238,16 @@ export function planesTienda(secciones: readonly SeccionVenta[] = SECCIONES): Ap
 export function notaFaltaPagoTienda(secciones: readonly SeccionVenta[] = SECCIONES): string | null {
 	if (!tienda(secciones)) return null;
 	return "En los planes de la tienda pasa lo mismo si cancelas el plan: tu stand o tu tarjeta siguen abriendo un destino fijo —tu ficha de Google o tu WhatsApp—, pero pierdes la página, los cambios y los reportes (B.10).";
+}
+
+/**
+ * Ejemplo que se suma a la salvedad de B.7 (Baja): el plan anual de la tienda
+ * devuelve lo no usado, y por eso el anexo del producto prevalece sobre B.7.
+ * Null con la tienda cerrada.
+ */
+export function notaBajaTienda(secciones: readonly SeccionVenta[] = SECCIONES): string | null {
+	if (!tienda(secciones)) return null;
+	return "Por ejemplo, el plan anual de la Tienda (B.10), que devuelve lo no usado y cobra los meses usados a S/29.90.";
 }
 
 /** Apartado de la Politica de privacidad. Null con la tienda cerrada. */
