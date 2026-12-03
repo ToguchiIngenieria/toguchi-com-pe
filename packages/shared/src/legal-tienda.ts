@@ -209,7 +209,7 @@ export function planesTienda(secciones: readonly SeccionVenta[] = SECCIONES): Ap
 					},
 				],
 			},
-			{
+				{
 					parrafo:
 						"Plan anual de la tarjeta NFC: S/299 (equivale a dos meses libres). Si cancelas el plan anual, te devolvemos lo no usado, cobrando los meses usados a S/29.90 cada uno.",
 				},
@@ -270,12 +270,12 @@ export function privacidadTienda(secciones: readonly SeccionVenta[] = SECCIONES)
 			{
 				etiqueta: "Aperturas del enlace.",
 				texto:
-					"El plan del stand cuenta las aperturas del enlace de tu stand para tu reporte mensual. Por cada apertura registramos el código, la fecha y la hora, el tipo de dispositivo, el sistema operativo, el país y la ciudad aproximados y el dominio de origen. No registramos la dirección IP ni datos que identifiquen a la persona que abre el enlace.",
-				},
-				{
-					etiqueta: "Contactos guardados.",
-					texto:
-						"El plan de la tarjeta cuenta cuántas veces se toca el botón de guardar contacto de tu tarjeta, para tu reporte mensual. Funciona igual que el conteo de aperturas del enlace: no registramos la dirección IP ni datos que identifiquen a la persona que toca el botón.",
+					"Los planes del stand y de la tarjeta cuentan las aperturas del enlace de tu stand o de tu tarjeta para tu reporte mensual. Por cada apertura registramos el código, la fecha y la hora, el tipo de dispositivo, el sistema operativo, el país y la ciudad aproximados y el dominio de origen. No registramos la dirección IP ni datos que identifiquen a la persona que abre el enlace.",
+			},
+			{
+				etiqueta: "Contactos guardados.",
+				texto:
+					"El plan de la tarjeta cuenta cuántas veces se toca el botón de guardar contacto de tu tarjeta, para tu reporte mensual. Por cada toque registramos los mismos datos que por cada apertura del enlace: el código, la fecha y la hora, el tipo de dispositivo, el sistema operativo, el país y la ciudad aproximados y el dominio de origen. No registramos la dirección IP ni datos que identifiquen a la persona que toca el botón.",
 			},
 			{
 				etiqueta: "Cuánto tiempo.",
