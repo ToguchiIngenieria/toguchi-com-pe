@@ -84,5 +84,43 @@ export const TARJETA = producto({
 
 export const PRODUCTOS: readonly ProductoTienda[] = [STAND, TARJETA];
 
+/**
+ * Plan de la tarjeta NFC y plan anual: decididos por Katsumi, vigentes desde su
+ * publicación (sin fecha de inicio). La métrica son las «aperturas del enlace».
+ */
+export const PLAN_TARJETA = {
+	precio: "S/29.90",
+	detalle: "al mes, igual que el plan del stand",
+	descripcion:
+		"Tu tarjeta digital en toguchi.com.pe con tu foto, nombre, cargo y logo; botón para guardar tu contacto; WhatsApp, llamada, correo, web y tus redes sociales; tu ubicación en Google Maps. Si cambian tus datos, los actualizamos.",
+	incluye: [
+		{
+			t: "Reporte mensual de aperturas del enlace",
+			d: "Cada mes, cuántas veces se abrió el enlace de tu tarjeta.",
+		},
+		{
+			t: "Conteo de contactos guardados",
+			d: "Cuántas veces se tocó el botón de guardar contacto.",
+		},
+		{
+			t: "1 reposición al año sin costo",
+			d: "Si pierdes tu tarjeta o te la roban, te la reponemos una vez al año sin costo. El envío corre por tu cuenta.",
+		},
+		{
+			t: "Hasta 2 cambios de destino al mes",
+			d: "Cambia a dónde lleva tu tarjeta, hasta 2 veces al mes, sin fabricar otra.",
+		},
+	],
+} as const;
+
+export const PLAN_ANUAL = {
+	precio: "S/299",
+	detalle: "al año, con 2 meses libres",
+	cancelacion: "Si cancelas antes de terminar el año, te devolvemos lo no usado: los meses usados se cobran a S/29.90.",
+} as const;
+
+export const REPOSICION =
+	"Tu plan incluye 1 reposición al año sin costo; el envío corre por tu cuenta. Escríbenos por WhatsApp y la preparamos.";
+
 export const PLAZO = "3 días hábiles desde el pago";
 export const PAGO = "Pagas el 100 % antes de iniciar";

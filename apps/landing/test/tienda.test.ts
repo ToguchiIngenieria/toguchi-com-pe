@@ -85,14 +85,16 @@ test("precios del encargo, pago del 100 % antes y nada de «pagas ese día»", (
 	// Las líneas de precio no hablan de permanencia; eso lo dice la pregunta frecuente.
 	for (const p of PRODUCTOS) assert.doesNotMatch(`${p.precio} ${p.precioDetalle}`, /permanencia/i, p.id);
 	assert.match(pagina, /Instalación S\/79 · Plan S\/29\.90 al mes<\/p>/);
-	assert.match(pagina, /a: "Sí, no hay permanencia\./);
+	assert.match(pagina, /a: "Sí\. El plan mensual no tiene permanencia/);
 	assert.match(datos, /S\/39/);
 	assert.match(datos, /más S\/29\.90 al mes/);
 	assert.match(todo, /100 %/);
 	assert.match(datos, /3 días hábiles desde el pago/);
 	assert.match(pagina, /Enviamos a Lima y provincias\. El costo depende del destino y del proveedor de envío; te lo confirmamos por WhatsApp antes de que pagues\./);
 	assert.match(pagina, /Yape, Plin o transferencia bancaria\./);
-	assert.match(pagina, /tu tarjeta digital en toguchi\.com\.pe con tu foto, nombre, cargo y logo/);
+	// La descripción del plan de la tarjeta vive una sola vez, en #plan-tarjeta (desde lib/tienda.ts).
+	assert.match(datos, /Tu tarjeta digital en toguchi\.com\.pe con tu foto, nombre, cargo y logo/);
+	assert.match(pagina, /\{PLAN_TARJETA\.descripcion\}/);
 	assert.doesNotMatch(pagina, /\[COMPLETAR/);
 	// La tarjeta se despacha en el plazo, no se instala ni se promete en la mano.
 	assert.match(pagina, /La tarjeta NFC se prepara y despacha en \$\{PLAZO\}/);
