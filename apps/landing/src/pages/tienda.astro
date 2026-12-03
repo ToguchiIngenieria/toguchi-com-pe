@@ -76,7 +76,7 @@ const preguntas: { q: string; a: string; enlace?: string }[] = [
 	},
 	{
 		q: "¿Puedo cancelar el plan mensual?",
-		a: "Sí, no hay permanencia. Avisas por escrito antes del siguiente cobro.",
+		a: "Sí. El plan mensual no tiene permanencia: avisas por escrito antes del siguiente cobro. El plan anual se cancela aparte, con la devolución de lo no usado que se explica en su sección.",
 	},
 	{
 		q: "¿Qué garantía tiene?",
@@ -228,13 +228,15 @@ const preguntasVisibles = preguntas.filter((f) => f.a.trim() !== "");
 				<p class="text-sm font-semibold uppercase tracking-[0.2em] text-primary">Qué cubre el plan</p>
 				<h2 class="text-3xl font-bold tracking-tight sm:text-4xl">Qué cubre el plan de S/29.90 al mes</h2>
 				<p class="max-w-md text-lg text-silver">
-					El stand es tuyo desde el primer día. El plan mantiene el enlace funcionando y te dice cuánto se usa. Lo cancelas
-					cuando quieras.
+					El stand es tuyo desde el primer día. El plan mantiene el enlace funcionando y te dice cuánto se usa. El plan mensual lo
+					cancelas cuando quieras.
 				</p>
 				<p class="max-w-md text-silver">
-					Plan de la tarjeta NFC, S/29.90 al mes: tu tarjeta digital en toguchi.com.pe con tu foto, nombre, cargo y logo; botón
-					para guardar tu contacto; WhatsApp, llamada, correo, web y tus redes sociales; tu ubicación en Google Maps. Si
-					cambian tus datos, los actualizamos.
+					¿Tienes la tarjeta NFC? <a href="#plan-tarjeta" class="text-primary underline underline-offset-4">Mira lo que incluye su plan</a>.
+				</p>
+				<p class="max-w-md rounded-xl border border-primary/40 bg-darker p-5 text-silver" data-plan-anual="stand">
+					<span class="block text-lg font-bold text-white">Plan anual del stand: {PLAN_ANUAL.precio} {PLAN_ANUAL.detalle}</span>
+					{PLAN_ANUAL.cancelacion}
 				</p>
 			</div>
 			<ul class="flex flex-col divide-y divide-white/10">
@@ -264,7 +266,7 @@ const preguntasVisibles = preguntas.filter((f) => f.a.trim() !== "");
 					</li>
 				))}
 			</ul>
-			<p class="mt-8 font-semibold">Lo cancelas cuando quieras, sin penalidad.</p>
+			<p class="mt-8 font-semibold">Plan mensual: lo cancelas cuando quieras, sin penalidad.</p>
 		</div>
 	</section>
 
@@ -274,6 +276,7 @@ const preguntasVisibles = preguntas.filter((f) => f.a.trim() !== "");
 			<h2 class="text-2xl font-bold tracking-tight sm:text-3xl">
 				Plan de la tarjeta NFC: {PLAN_TARJETA.precio} {PLAN_TARJETA.detalle}
 			</h2>
+			<p class="mt-4 max-w-2xl text-silver">{PLAN_TARJETA.descripcion}</p>
 			<ul class="mt-8 grid gap-6 md:grid-cols-2">
 				{PLAN_TARJETA.incluye.map((c) => (
 					<li class="flex flex-col gap-2 rounded-xl border border-white/10 bg-darker p-5">
@@ -283,7 +286,7 @@ const preguntasVisibles = preguntas.filter((f) => f.a.trim() !== "");
 				))}
 			</ul>
 			<div class="mt-8 flex flex-col gap-2 rounded-xl border border-primary/40 bg-darker p-6">
-				<p class="text-xl font-bold">Plan anual: {PLAN_ANUAL.precio} {PLAN_ANUAL.detalle}</p>
+				<p class="text-xl font-bold">Plan anual de la tarjeta: {PLAN_ANUAL.precio} {PLAN_ANUAL.detalle}</p>
 				<p class="text-silver">{PLAN_ANUAL.cancelacion}</p>
 			</div>
 		</div>

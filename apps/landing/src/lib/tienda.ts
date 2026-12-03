@@ -91,6 +91,8 @@ export const PRODUCTOS: readonly ProductoTienda[] = [STAND, TARJETA];
 export const PLAN_TARJETA = {
 	precio: "S/29.90",
 	detalle: "al mes, igual que el plan del stand",
+	descripcion:
+		"Tu tarjeta digital en toguchi.com.pe con tu foto, nombre, cargo y logo; botón para guardar tu contacto; WhatsApp, llamada, correo, web y tus redes sociales; tu ubicación en Google Maps. Si cambian tus datos, los actualizamos.",
 	incluye: [
 		{
 			t: "Reporte mensual de aperturas del enlace",
@@ -114,8 +116,7 @@ export const PLAN_TARJETA = {
 export const PLAN_ANUAL = {
 	precio: "S/299",
 	detalle: "al año, con 2 meses libres",
-	cancelacion:
-		"Si cancelas, te devolvemos lo no usado y cobramos los meses usados a S/29.90 cada uno.",
+	cancelacion: "Si cancelas antes de terminar el año, te devolvemos lo no usado: los meses usados se cobran a S/29.90",
 } as const;
 
 export const REPOSICION =
