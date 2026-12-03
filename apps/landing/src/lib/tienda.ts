@@ -116,7 +116,7 @@ export const PLAN_TARJETA = {
 export const PLAN_ANUAL = {
 	precio: "S/299",
 	detalle: "al año, con 2 meses libres",
-	cancelacion: "Si cancelas antes de terminar el año, te devolvemos lo no usado: los meses usados se cobran a S/29.90",
+	cancelacion: "Si cancelas antes de terminar el año, te devolvemos lo no usado: los meses usados se cobran a S/29.90.",
 } as const;
 
 export const REPOSICION =

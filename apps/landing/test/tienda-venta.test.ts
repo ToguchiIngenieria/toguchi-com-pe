@@ -85,7 +85,7 @@ test("las tres preguntas nuevas están en la fuente; la demo lleva a toguchi.com
 test("el plan anual tiene su cancelación, el stand lo ofrece y «sin penalidad» es solo del mensual", () => {
 	assert.equal(
 		PLAN_ANUAL.cancelacion,
-		"Si cancelas antes de terminar el año, te devolvemos lo no usado: los meses usados se cobran a S/29.90",
+		"Si cancelas antes de terminar el año, te devolvemos lo no usado: los meses usados se cobran a S/29.90.",
 	);
 	assert.doesNotMatch(PLAN_ANUAL.cancelacion, /penalidad|cuando quieras/i);
 	// #plan (stand) lleva el plan anual y un solo enlace a #plan-tarjeta, sin repetir el plan de la tarjeta.
