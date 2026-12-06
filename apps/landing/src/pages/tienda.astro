@@ -18,7 +18,7 @@ import { Picture } from "astro:assets";
 import BaseLayout from "../layouts/BaseLayout.astro";
 import fotoHero from "../assets/tienda/stand-mano-real_4x5.jpg";
 import AvisoLibro from "@toguchi/shared/AvisoLibro.astro";
-import { PAGO, PLAN_ANUAL, PLAN_TARJETA, PLAZO, PRODUCTOS, REPOSICION, STAND, TARJETA } from "../lib/tienda.ts";
+import { PAGO, PLAN_ANUAL, PLAN_TARJETA, PLAZO, PRODUCTOS, REPOSICION, STAND, TARJETA, WHATSAPP_VISIBLE } from "../lib/tienda.ts";
 import { RUTA_TIENDA } from "../lib/navegacion.ts";
 
 const fotos = import.meta.glob<{ default: ImageMetadata }>("../assets/tienda/*.jpg", { eager: true });
@@ -130,7 +130,7 @@ const preguntasVisibles = preguntas.filter((f) => f.a.trim() !== "");
 						href={STAND.whatsapp}
 						target="_blank"
 						rel="noopener"
-						class="rounded-md bg-primary px-6 py-3 text-base font-semibold text-darker transition-opacity hover:opacity-90"
+						class="rounded-md bg-primary px-6 py-3 text-base font-semibold text-darker transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-darker"
 					>Pedir mi stand por WhatsApp</a>
 					<p class="text-sm text-silver">Instalación S/79 · Plan S/29.90 al mes</p>
 				</div>
@@ -185,7 +185,7 @@ const preguntasVisibles = preguntas.filter((f) => f.a.trim() !== "");
 							target="_blank"
 							rel="noopener"
 							data-producto={p.id}
-							class="rounded-md bg-primary px-6 py-3 text-center text-base font-semibold text-darker transition-opacity hover:opacity-90"
+							class="rounded-md bg-primary px-6 py-3 text-center text-base font-semibold text-darker transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-darker"
 						>{p.boton}</a>
 							{p.id === TARJETA.id && (
 								<a
@@ -234,10 +234,10 @@ const preguntasVisibles = preguntas.filter((f) => f.a.trim() !== "");
 				<p class="max-w-md text-silver">
 					¿Tienes la tarjeta NFC? <a href="#plan-tarjeta" class="text-primary underline underline-offset-4">Mira lo que incluye su plan</a>.
 				</p>
-				<p class="max-w-md rounded-xl border border-primary/40 bg-darker p-5 text-silver" data-plan-anual="stand">
-					<span class="block text-lg font-bold text-white">Plan anual del stand: {PLAN_ANUAL.precio} {PLAN_ANUAL.detalle}</span>
-					{PLAN_ANUAL.cancelacion}
-				</p>
+				<div class="flex max-w-md flex-col gap-2 rounded-xl border border-primary/40 bg-darker p-6" data-plan-anual="stand">
+					<p class="text-xl font-bold">Plan anual del stand: {PLAN_ANUAL.precio} {PLAN_ANUAL.detalle}</p>
+					<p class="text-silver">{PLAN_ANUAL.cancelacion}</p>
+				</div>
 			</div>
 			<ul class="flex flex-col divide-y divide-white/10">
 				{cubre.map((c) => (
@@ -332,8 +332,8 @@ const preguntasVisibles = preguntas.filter((f) => f.a.trim() !== "");
 				href={STAND.whatsapp}
 				target="_blank"
 				rel="noopener"
-				class="rounded-md bg-primary px-8 py-4 text-lg font-semibold text-darker transition-opacity hover:opacity-90"
-			>Pedir por WhatsApp al 970 130 174</a>
+				class="rounded-md bg-primary px-8 py-4 text-lg font-semibold text-darker transition-opacity hover:opacity-90 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-dark"
+			>Pedir por WhatsApp al {WHATSAPP_VISIBLE}</a>
 		</div>
 	</section>
 

@@ -12,6 +12,9 @@ import { SECCIONES, type Bien, type SeccionVenta } from "@toguchi/shared";
 
 export const WHATSAPP = "51970130174";
 
+/** Número para mostrar, derivado de WHATSAPP: «+51 970 130 174». */
+export const WHATSAPP_VISIBLE = `+${WHATSAPP.slice(0, 2)} ${WHATSAPP.slice(2, 5)} ${WHATSAPP.slice(5, 8)} ${WHATSAPP.slice(8)}`;
+
 export function enlaceWhatsApp(mensaje: string): string {
 	return `https://wa.me/${WHATSAPP}?text=${encodeURIComponent(mensaje)}`;
 }
@@ -63,7 +66,7 @@ export const STAND = producto({
 	],
 	precio: "S/79",
 	precioDetalle: "instalado, más plan de S/29.90 al mes",
-	boton: "Pedir el stand por WhatsApp",
+	boton: "Pedir mi stand por WhatsApp",
 });
 
 export const TARJETA = producto({
@@ -75,11 +78,11 @@ export const TARJETA = producto({
 		"Impresa en 3D con tu nombre y tu logo",
 		"Comparte tu contacto al tocar un teléfono",
 		"Una sola tarjeta, sin volver a imprimir",
-		"Al tocarla abre lo que elijas: tu WhatsApp, tu correo, tu landing o tus redes sociales",
+		"Al tocarla abre lo que elijas: tu WhatsApp, tu correo, tu página o tus redes sociales",
 	],
 	precio: "S/39",
 	precioDetalle: "más S/29.90 al mes",
-	boton: "Pedir la tarjeta por WhatsApp",
+	boton: "Pedir mi tarjeta por WhatsApp",
 });
 
 export const PRODUCTOS: readonly ProductoTienda[] = [STAND, TARJETA];
