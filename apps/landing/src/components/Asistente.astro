@@ -90,7 +90,7 @@ const claseBot = "max-w-[calc(100%-2rem)] rounded-2xl rounded-bl-sm bg-dark px-3
    la izquierda. La del bot no tenia el problema porque es item flex de la fila
    del avatar. */
 const claseMia = "as-msg ml-auto w-fit max-w-[80%] rounded-2xl rounded-br-sm bg-primary/20 px-3.5 py-2 text-sm leading-relaxed text-white";
-const claseInput = `w-full rounded-full border border-white/15 bg-dark px-4 py-2 text-sm text-white placeholder:text-silver/50 ${anillo}`;
+const claseInput = `w-full rounded-full border border-white/40 bg-dark px-4 py-2 text-sm text-white placeholder:text-silver/90 ${anillo}`;
 ---
 
 <noscript>
@@ -118,7 +118,7 @@ const claseInput = `w-full rounded-full border border-white/15 bg-dark px-4 py-2
 		aria-expanded="false"
 		aria-controls="as-ventana"
 		aria-label="Chatea con nosotros, asistente de TOGUCHI"
-		class={`inline-flex items-center justify-center gap-2 rounded-full bg-primary px-4 text-[#062A30] shadow-lg shadow-black/40 transition-opacity hover:opacity-90 ${anillo}`}
+		class={`inline-flex items-center justify-center gap-2 rounded-full bg-primary px-4 text-darker shadow-lg shadow-black/40 transition-opacity hover:opacity-90 ${anillo}`}
 	>
 		<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" class="shrink-0" aria-hidden="true">
 			<polygon points="12,1 23,6.5 23,17.5 12,23 1,17.5 1,6.5" stroke="currentColor" stroke-width="1.8" />
@@ -284,7 +284,7 @@ const claseInput = `w-full rounded-full border border-white/15 bg-dark px-4 py-2
 		flex-direction: column;
 		overscroll-behavior: contain;
 		scrollbar-width: thin;
-		scrollbar-color: rgb(84 210 226 / 0.35) transparent;
+		scrollbar-color: color-mix(in srgb, var(--color-primary) 35%, transparent) transparent;
 	}
 
 	/* Ancla la conversacion al fondo mientras sobra sitio, como una app de
@@ -305,12 +305,12 @@ const claseInput = `w-full rounded-full border border-white/15 bg-dark px-4 py-2
 	}
 
 	#as-hilo::-webkit-scrollbar-thumb {
-		background: rgb(84 210 226 / 0.35);
+		background: color-mix(in srgb, var(--color-primary) 35%, transparent);
 		border-radius: 3px;
 	}
 
 	#as-hilo::-webkit-scrollbar-thumb:hover {
-		background: rgb(84 210 226 / 0.55);
+		background: color-mix(in srgb, var(--color-primary) 55%, transparent);
 	}
 
 	/* Entrada de cada burbuja, breve y hacia arriba. */
